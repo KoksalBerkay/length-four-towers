@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Class field towers of length four and the maximal unramified extensions of Q(sqrt(-249)) and Q(sqrt(-1147))"
+authors:
+  - family-names: "Denktaş"
+    given-names: "Köksal Berkay"
+    orcid: "https://orcid.org/0009-0008-9261-1007"
+version: "1.0.0"
+doi: "10.5281/zenodo.25014586"
+date-released: "2026-12-09"
+license: CC-BY-4.0
+repository-code: "https://github.com/KoksalBerkay/length-four-towers"
+keywords:
+  - "class field tower"
+  - "maximal unramified extension"
+  - "imaginary quadratic field"
+  - "Generalized Riemann Hypothesis"
+  - "Lean 4"
+  - "PARI/GP"
+abstract: >-
+  The Hilbert class field tower of Q(sqrt(-249)) has length exactly 4 under GRH,
+  with Galois group T96 x C3 of order 288, settling the last composite entry in
+  Yamamura's tables; the same holds for Q(sqrt(-1147)) with GL2(F3) x C3.
+  Without GRH both towers have length at least 4, by a general criterion that
+  also proves tower length at least 4 for ten imaginary quadratic fields with
+  |d_K| <= 2000. Includes the paper, a Lean 4 formalization of the group theory,
+  and PARI/GP verification scripts.

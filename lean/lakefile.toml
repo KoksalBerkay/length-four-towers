@@ -1,0 +1,28 @@
+name = "LengthFourTowers"
+defaultTargets = ["Yamamura996Target", "Yamamura996Degree", "Yamamura996Group", "Yamamura996", "Yamamura1147", "YamamuraSupport"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fabf563a7c95a166b8d7b6efca11c8b4dc9d911f"
+
+[[lean_lib]]
+name = "Yamamura996Target"
+
+[[lean_lib]]
+name = "Yamamura996Degree"
+
+[[lean_lib]]
+name = "Yamamura996Group"
+
+[[lean_lib]]
+name = "Yamamura996"
+
+[[lean_lib]]
+name = "Yamamura1147"
+
+[[lean_lib]]
+name = "YamamuraSupport"

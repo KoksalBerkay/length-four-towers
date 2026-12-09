@@ -1,0 +1,721 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small K\"{o}ksal Berkay Denkta\c{s}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\Gal}{\mathrm{Gal}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\Kur}{K_{\mathrm{ur}}}
+
+\sloppy
+\emergencystretch=3em
+
+\title{Class field towers of length four and the maximal unramified extensions of \texorpdfstring{$\Q(\sqrt{-249})$}{Q(sqrt(-249))} and \texorpdfstring{$\Q(\sqrt{-1147})$}{Q(sqrt(-1147))}}
+\author{K\"{o}ksal Berkay Denkta\c{s}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Yamamura's tables of imaginary quadratic fields with $|d_K| < 1000$, the only Hilbert class field tower of length four was that of $d_K = -856$. I show that $K = \Q(\sqrt{-249})$, with $d_K = -996$, also has a tower of length exactly~$4$ under the Generalized Riemann Hypothesis (GRH) for Dedekind zeta functions. This settles the one composite discriminant left open in those tables. Under GRH, $[\Kur : \Q] = 576$ and $\Gal(\Kur/K) \cong T_{96} \times C_3$, where $T_{96}$ is an explicit non-split central extension of $S_4 \times C_2$ by $C_2$ of derived length~$4$. The analogous statements hold for $K' = \Q(\sqrt{-1147})$, just beyond the tables, with $\Gal(K'_{\mathrm{ur}}/K') \cong \GL_2(\F_3) \times C_3$. The top layers are cut out by explicit polynomials of degrees $32$ and~$16$.
+
+Without GRH, both towers have length at least~$4$. This follows from a general criterion. Suppose a finite everywhere-unramified Galois extension $E/K$ has a normal subgroup of order~$2$ with quotient $S_4 \times \Lambda$, where $\Lambda$ is abelian. If the fixed field of the preimage of $A_4 \times 1$ has odd class number, then the tower of $K$ has length at least~$4$. The criterion also recovers Yamamura's bound for $-856$. I apply it to every imaginary quadratic field with $|d_K| \le 2000$, using extensions built from a quartic $S_4$-field over~$\Q$. It proves length at least~$4$ without GRH for ten fields, eight of them beyond Yamamura's range. For the two main theorems, GRH is used only for two discriminant bounds and one class group. The group-theoretic steps are formalized in Lean~4, with the arithmetic inputs stated as hypotheses.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Let $K$ be an imaginary quadratic field of discriminant $d_K$, and let $\Kur$ be its maximal everywhere-unramified extension. The usual way to prove that $[\Kur : K]$ is finite is to compare the root discriminant $\sqrt{|d_K|}$ of $\Kur$ with Odlyzko's lower bounds for root discriminants, which are strongest under the Generalized Riemann Hypothesis (GRH) for Dedekind zeta functions. Once a degree cap is known, the remaining work is to find enough unramified extensions and enough class groups to reach it. In two papers~\cite{Yamamura1997,Yamamura2001}, Yamamura determined $\Kur$ and $\Gal(\Kur/K)$ under GRH for almost all imaginary quadratic fields with $|d_K| < 1000$. In the table of~\cite[Table~1]{Yamamura2001}, which also corrects some entries of~\cite{Yamamura1997}, four entries remain blank: three prime discriminants ($-883$, $-907$, $-947$) and one composite discriminant, $d_K = -996$, corresponding to $K = \Q(\sqrt{-249})$.
+
+For $K = \Q(\sqrt{-249})$, Yamamura constructed an unramified extension of $K$ of degree $144$ (the field $L_0$ of Section~\ref{sec:tower}, with $[L_0:\Q] = 288$) with Galois group $S_4 \times C_6$, and the Odlyzko--Poitou discriminant bound under GRH shows that $[\Kur : L_0] \le 8$. He also recorded in the supplement to~\cite{Yamamura2001} that the second Hilbert class field $K_2$ of $K$ has $\Gal(K_2/K) \cong D_3 \times C_6$, where $D_3$ has order $6$, so the Hilbert class field $K_1$ has class number~$3$.
+
+In this paper I determine $\Kur$ and $\Gal(\Kur/K)$ for $d_K = -996$ under GRH. The Hilbert class field tower of $K$ has length exactly~$4$ under GRH and at least~$4$ unconditionally, and I give the missing quadratic layer by an explicit polynomial of degree $32$. In Yamamura's range $|d_K| < 1000$, the only field previously known to have a tower of length~$4$ was $d_K = -856$, with $\Gal(\Kur/K) \cong \GL_2(\F_3) \times C_3$~\cite[Table~1]{Yamamura2001}. The other three unresolved fields ($-883$, $-907$, $-947$) have towers of length~$1$: their Hilbert class fields have class number~$1$ (certified with \texttt{bnfcertify}), and what remains open there is a non-solvable part of $\Kur$. So, by Yamamura's tables (which assume GRH) and the results here, $d_K = -996$ is the only field with $|d_K| < 1000$ other than $-856$ whose tower has length~$4$. Section~\ref{sec:1147} treats the composite discriminant $d_{K'} = -1147 = (-31)\cdot 37$, just beyond Yamamura's range, by the same method. There the Galois group is $\GL_2(\F_3) \times C_3$, the same group as for $-856$, and I give a defining polynomial of degree~$16$.
+
+\begin{theorem}\label{thm:main}
+Let $K = \Q(\sqrt{-249})$ and let $\Kur$ be its maximal everywhere-unramified extension. Let $M$ be the splitting field of $f(x) = x^4 - 3x^2 - 2x + 1$ (with $\Gal(M/\Q) \cong S_4$), let $F = M(\sqrt{-1}, \sqrt{-3})$, let $H$ be the unique unramified cyclic cubic extension of $K$, and let $E$ be the unique unramified quadratic extension of $F$.
+\begin{enumerate}
+\item[\textup{(a)}] Without any hypothesis, $E H / K$ is everywhere unramified of degree $288$ with
+\[
+\Gal(E H / K) \cong T_{96} \times C_3, \qquad T_{96} := \bigl(\SL_2(\F_3) \rtimes Q_8\bigr) / \langle (-I, -1) \rangle,
+\]
+where $Q_8 = \langle i, j \mid i^2 = j^2 = -1,\; ij = -ji \rangle$ acts on $\SL_2(\F_3)$ with $i$ acting by conjugation by $\mathrm{diag}(-1, 1) \in \GL_2(\F_3)$ and $j$ acting trivially. Moreover $\Gal(E/\Q)$ is the group $T_J$ of order $192$ described in Section~\ref{sec:group}, and $E = F \cdot E_{32}$, where $E_{32} = \Q[x]/(P_{32})$ for the explicit degree-$32$ polynomial $P_{32}$ of Proposition~\ref{prop:poly}.
+\item[\textup{(b)}] Assume the Generalized Riemann Hypothesis for Dedekind zeta functions of number fields. Then $\Kur = E H$, so $[\Kur : \Q] = 576$, $[\Kur : K] = 288$ and $\Gal(\Kur/K) \cong T_{96} \times C_3$.
+\end{enumerate}
+\end{theorem}
+
+The group $T_{96}$ is a non-split central extension of $\Gal(F/K) \cong S_4 \times C_2$ by $C_2 = \Gal(E/F)$, in which the preimage of $A_4$ is $\SL_2(\F_3)$. Its derived series has length~$4$, and that is why the tower has length~$4$.
+
+The proof rests on one observation. The unramified extension $L_0 = F H$ of degree $288$ over $\Q$ is the compositum of $H$ and a Galois field $F$ of degree $96$, and the class group of $F$ is within reach of norm-relation methods. With Page's implementation \texttt{abelianbnf} of the norm-relation algorithm of Biasse, Fieker, Hofmann, and Page~\cite{BFHP}, I obtain an unconditional certificate that $\Cl(F) \cong C_6$. So $F$ has a unique unramified quadratic extension $E$, and $[\Kur : L_0] \ge 2$. GRH caps the index at $[\Kur : L_0] \le 8$, and the rest of the degree proof is group theory. Let $A$ be the $2$-part of $\Cl(L_0)$, of order dividing~$8$. The central $C_3 = \Gal(L_0/F)$ acts on $A$, and its fixed part has the order of the $2$-part of $\Cl(F)$, which is~$2$. All other elements of $A$ lie in orbits of size~$3$, so $|A| \equiv 2 \pmod 3$ and $|A| \in \{2, 8\}$. If $|A| = 8$, then $S_4$ acts trivially on $A$: a transposition must commute with an automorphism of order~$3$ of $C_2^2$, and the centralizer of such an automorphism in $\Aut(C_2^2) \cong S_3$ is the cyclic group of order~$3$ that it generates. The index-$3$ transfer then produces a nontrivial abelian $2$-quotient of $\Gal(\Kur/K_1)$, which contradicts $|\Cl(K_1)| = 3$. Hence $|A| = 2$, which forces $[\Kur : L_0] = 2$ and $\Kur = E H$.
+
+To identify $\Gal(E/\Q)$, of order $192$, I study the central extension $1 \to \langle z \rangle \to \Gal(E/\Q) \to S_4 \times C_2 \times C_2 \to 1$. Since the genus field $K_{\mathrm{gen}} = F^{A_4 \times 1 \times 1}$ has odd class number~$9$, the preimage of $A_4 \times 1 \times 1$ is $\SL_2(\F_3)$ rather than $A_4 \times C_2$. The inertia and Frobenius elements at $83$, $3$, $2$ and $\infty$ then fix every square and every commutator of the remaining generators. For the explicit polynomial, a subgroup $S_3 \le \GL_2(\F_3) \le \Gal(E/\Q)$ meets the centre trivially. Its fixed field $E^{S_3}$ has degree $32$ and normal closure $E$, and it is a quadratic extension of a degree-$16$ field $K_{16}$ of class number~$1$. Class field theory over $K_{16}$ then produces $P_{32}$.
+
+Figure~\ref{fig:tower} displays the tower of fields and the certified class groups that drive both the degree proof and the polynomial construction.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{\input{length-four-towers-figure}}
+\caption{(a) Unramified extensions of $K = \Q(\sqrt{-249})$, with edges labelled by Galois groups. The certified class groups $\Cl(F) \cong C_6$ and $\Cl(K_1) \cong C_3$ force $\Kur = E H$ under GRH. (b) The branch used to write $E$ down, with edges labelled by degrees. Since $\Cl(K_{16}) = 1$, the field $E_{32} = E^{S_3}$ is a quadratic ray class field of $K_{16}$ for the primes above $83$.}
+\label{fig:tower}
+\end{figure}
+
+Compared with~\cite{Yamamura2001}, this fills the $-996$ row under the same GRH hypothesis, gives an explicit polynomial for the top layer, and adds one more length-$4$ tower, at $d_{K'} = -1147$ (Theorem~\ref{thm:1147}). Section~\ref{sec:criterion} proves a general criterion for tower length at least~$4$ (Theorem~\ref{thm:criterion}). It needs an unramified extension $F/K$ with group $S_4 \times \Lambda$, the class group of $F$ modulo squares, and the parity of one class number of a small field. For $-996$ and $-1147$ that field is the genus field, of degree $8$ and $4$, with class group $C_3 \times C_3$ in both cases. The criterion also recovers Yamamura's unconditional lower bound for $-856$ (Remark~\ref{rem:856}). Section~\ref{sec:survey} applies it to all $611$ imaginary quadratic fields with $|d_K| \le 2000$, using extensions of quartic type, built from a quartic $S_4$-field over~$\Q$. It proves tower length at least~$4$ without GRH for ten of them: $-856$, $-996$, $-1147$, $-1311$, $-1364$, $-1403$, $-1415$, $-1419$, $-1643$ and $-1668$. Below $1000$ it finds only $-856$ and $-996$, consistent with Yamamura's tables.
+
+\paragraph{What depends on what.} GRH for Dedekind zeta functions enters in two ways only: through the discriminant bounds that cap $[\Kur : \Q]$ and $[K'_{\mathrm{ur}} : \Q]$, and through the class group $\Cl(E') \cong C_3$ in the $-1147$ case. Every other class group that the proofs use is certified unconditionally, either by \texttt{bnfcertify} in PARI/GP~\cite{PARI} or by \texttt{abelianbnfcertify} in \texttt{abelianbnf}~\cite{Page}. The fields $E H$ and $E' H'$, their Galois groups and the polynomials $P_{32}$ and $P_{16}$ are established without GRH. The group-theoretic deductions in Theorem~\ref{thm:criterion} and Propositions~\ref{prop:degree}, \ref{prop:group} and~\ref{prop:1147-max} are formalized in Lean~4 (Appendix~\ref{sec:lean}). The local and class-field-theoretic arguments around them are proved here by hand. The search of Section~\ref{sec:survey} uses GRH only for its negative results and for $d_K = -1219$; its ten positive results are certified.
+
+Kim~\cite{KimThesis,Kim2014,Kim2016,KimJNT} constructs real quadratic fields whose maximal unramified extension is finite with a nonabelian simple Galois group such as $A_5$, under GRH, and Kim and K\"{o}nig~\cite{KimKonig} give further quadratic examples with nonsolvable maximal unramified extensions, among them $d_K = -1567$. Wong~\cite{Wong} combines root discriminant bounds with a ramification argument to remove GRH from some of Yamamura's determinations. None of these papers treats $d_K = -996$ or $d_{K'} = -1147$.
+
+The paper is organized as follows. Section~\ref{sec:tower} builds the unramified extension $F/K$ and records the certified class groups. Section~\ref{sec:criterion} proves the criterion and the unconditional lower bound. Sections~\ref{sec:degree} and~\ref{sec:group} determine $[\Kur : \Q]$ and $\Gal(\Kur/K)$ under GRH, and Section~\ref{sec:poly} gives the polynomial~$P_{32}$. Section~\ref{sec:1147} treats $\Q(\sqrt{-1147})$, Section~\ref{sec:survey} the search up to $2000$, and Section~\ref{sec:open} lists open questions. Appendix~\ref{sec:lean} maps every result to its Lean declaration or script. Table~\ref{tab:notation} collects the main notation; class groups are written as lists of cyclic invariants, so $[6, 2]$ means $C_6 \times C_2$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lp{0.58\textwidth}l@{}}
+\toprule
+Symbol & Meaning & Introduced \\
+\midrule
+$K$, $d_K$ & $\Q(\sqrt{-249})$, $d_K = -996$ & \S\ref{sec:intro} \\
+$\Kur$, $h(\cdot)$, $[a, b]$ & maximal unramified extension; class number; the class group $C_a \times C_b$ & \S\ref{sec:intro} \\
+$K_{\mathrm{gen}}$, $H$ & genus field $\Q(\sqrt{-1}, \sqrt{-3}, \sqrt{-83})$; unramified cyclic cubic extension of $K$ & \S\ref{sec:tower} \\
+$f$, $K_f$, $M$ & $x^4 - 3x^2 - 2x + 1$, its stem field, its splitting field ($\Gal(M/\Q) \cong S_4$) & \S\ref{sec:tower} \\
+$F$, $L_0$ & $M(\sqrt{-1}, \sqrt{-3})$ of degree $96$; $L_0 = F H$ of degree $288$ & \S\ref{sec:tower} \\
+$E$ & the unique unramified quadratic extension of $F$, of degree $192$ & \S\ref{sec:intro} \\
+$K_j$, $G^{(j)}$ & $j$-th Hilbert class field ($K_0 = K$); derived series & \S\ref{sec:criterion} \\
+$\Gamma$, $Z$, $\Lambda$, $B$, $k$ & data of Theorem~\ref{thm:criterion}: $\Gal(E/K)$, a normal subgroup of order~$2$, the abelian factor, the preimage of $A_4 \times 1$, its fixed field & \S\ref{sec:criterion} \\
+$G$, $N$, $A$ & $\Gal(\Kur/K)$, $\Gal(\Kur/L_0)$, $N^{\mathrm{ab}}$ & \S\ref{sec:degree} \\
+$T_J$, $T_{J,K}$, $T_{96}$ & model groups of orders $192$, $96$, $96$, with $T_{J,K} \cong T_{96}$ & \S\ref{sec:group} \\
+$J$, $J_K$, $\pi$, $z$ & $\Gal(E/\Q)$, $\Gal(E/K)$, the map $J \to S_4 \times C_2 \times C_2$, a generator of its kernel & \S\ref{sec:group} \\
+$U$ & preimage of $V_4 \times 1 \times 1$ under $\pi$ & \S\ref{sec:group} \\
+$K_{16}$, $E_{32}$, $P_{32}$ & the $S_3$-branch fields and the degree-$32$ polynomial & \S\ref{sec:poly} \\
+$K'$, $K'_j$, $H'$, $F'$, $E'$ & the analogous fields for $K' = \Q(\sqrt{-1147})$ & \S\ref{sec:1147} \\
+$L_{12}$, $T'_{96}$, $E'_{16}$, $P_{16}$ & auxiliary field, model group of $\Gal(E'/\Q)$, degree-$16$ field and polynomial & \S\ref{sec:1147} \\
+$K_1^{(2)}$, $L$, $D$, $\chi_D$ & $2$-Hilbert class field of $K$; a quartic $S_4$-field; the discriminant of $M^{A_4}$; its genus character & \S\ref{sec:survey} \\
+\bottomrule
+\end{tabular}
+\caption{Main notation.}
+\label{tab:notation}
+\end{table}
+
+\section{The unramified tower up to \texorpdfstring{$L_0$}{L0} and certified class groups}\label{sec:tower}
+
+I first construct the unramified degree-$144$ extension $L_0/K$, record the local ramification data at $2, 3, 83, \infty$, and state the unconditionally certified class groups used in the rest of the paper.
+
+Let $K = \Q(\sqrt{-249})$, so $d_K = -996 = -4 \cdot 3 \cdot 83$. Exact computation in PARI/GP~\cite{PARI} with \texttt{bnfcertify} gives $\Cl(K) \cong C_6 \times C_2$. The genus field of $K$ is $K_{\mathrm{gen}} = \Q(\sqrt{-1}, \sqrt{-3}, \sqrt{-83})$, an unramified $C_2 \times C_2$ extension of $K$. Let $H$ be the unique unramified cyclic cubic extension of $K$. Then the Hilbert class field of $K$ is $K_1 = K_{\mathrm{gen}} \cdot H$, of degree $24$ over $\Q$ and discriminant $996^{12}$.
+
+Following Yamamura~\cite[\S7]{Yamamura1997}, let $f(x) = x^4 - 3x^2 - 2x + 1$ and let $K_f = \Q[x]/(f)$ be its stem field, with normal closure $M$. Exact computation in PARI/GP gives the following invariants of $K_f$:
+\begin{itemize}
+\item discriminant $d_{K_f} = -1328 = -2^4 \cdot 83$, signature $(2, 1)$, and $\Gal(M/\Q) \cong S_4$;
+\item prime decompositions $(e, f)$ in $K_f$: at $p = 2$, $[(2, 2)]$; at $p = 3$, $[(1, 1), (1, 3)]$; at $p = 83$, $[(2, 1), (1, 2)]$.
+\end{itemize}
+Since $d_{K_f} = -2^4 \cdot 83$, the unique quadratic subfield of $M$ is $M^{A_4} = \Q(\sqrt{-83})$. The quadratic subfields of $\Q(\sqrt{-1}, \sqrt{-3})$ are $\Q(\sqrt{-1})$, $\Q(\sqrt{-3})$ and $\Q(\sqrt{3})$, none of which is $\Q(\sqrt{-83})$, so $M \cap \Q(\sqrt{-1}, \sqrt{-3}) = \Q$. Consequently $F := M(\sqrt{-1}, \sqrt{-3})$ is Galois over $\Q$ of degree $96$, with
+\[
+\Gal(F/\Q) \cong S_4 \times C_2 \times C_2,
+\]
+where the second and third factors record the signs on $\sqrt{-1}$ and $\sqrt{-3}$.
+
+\begin{lemma}\label{lem:F-unram}
+The extension $F/K$ is everywhere unramified of degree $48$, with $\Gal(F/K) \cong S_4 \times C_2$ and absolute discriminant $996^{48}$. Setting $L_0 := F H$, the extension $L_0/K$ is everywhere unramified of degree $144$ with $\Gal(L_0/K) \cong S_4 \times C_2 \times C_3$ and $L_0^{A_4} = K_1$.
+\end{lemma}
+
+\begin{proof}
+The quadratic subfield $K = \Q(\sqrt{-249}) = \Q(\sqrt{3 \cdot (-83)})$ is cut out inside $F$ by the parity homomorphism $S_4 \times C_2 \times C_2 \to C_2$ sending $(\sigma, \epsilon_1, \epsilon_2)$ to $\mathrm{sgn}(\sigma)\,\epsilon_1\,\epsilon_2$, because $\sqrt{-83}$ transforms by $\mathrm{sgn}(\sigma)$, $\sqrt{-1}$ by $\epsilon_1$, and $\sqrt{-3}$ by $\epsilon_2$, and $\sqrt{-249} = \sqrt{-1}\cdot\sqrt{-3}\cdot\sqrt{-83}\cdot (-1)$.
+
+The extension $F/K$ is unramified at a prime $p$ exactly when the inertia group of $F/\Q$ at $p$ has order at most~$2$ and, if it has order~$2$, maps onto $\Gal(K/\Q)$. I check this at $2$, $3$ and $83$.
+
+\emph{At $p = 83$:} the decomposition $[(2,1), (1,2)]$ in $K_f$ gives inertia of order $2$ generated by a transposition in $S_4$, while $\Q(\sqrt{-1})$ and $\Q(\sqrt{-3})$ are unramified at $83$; hence the inertia generator in $\Gal(F/\Q)$ is $((0\,1), 1, 1)$, which has parity $-1$ and therefore maps nontrivially to $\Gal(K/\Q)$.
+
+\emph{At $p = 3$:} both $M$ and $\Q(\sqrt{-1})$ are unramified while $\Q(\sqrt{-3})$ is ramified, so inertia is generated by $(1, 1, -1)$, also of parity $-1$.
+
+\emph{At $p = 2$:} $K_f$ has a single prime with $e = 2$ and $f = 2$ (coming from $f(x) \equiv (x^2+x+1)^2 \pmod{2}$), so inertia in $M/\Q$ has order $2$ and is generated by a double transposition in $V_4 \subset A_4$; $\Q(\sqrt{-1})$ is ramified at $2$ and $\Q(\sqrt{-3})$ is unramified at $2$. Moreover, exact computation in PARI/GP gives $d_{K_f(\sqrt{-1})} = 2^8 \cdot 83^2 = |d_{\Q(\sqrt{-1})}|^4 \cdot 83^2$, so $K_f(\sqrt{-1})/\Q(\sqrt{-1})$---and hence its normal closure $M(\sqrt{-1})/\Q(\sqrt{-1})$---is unramified at $2$. Thus $F/\Q$ has inertia of order $2$ at $2$, generated by $((0\,1)(2\,3), -1, 1)$ of parity $-1$.
+
+Since all three inertia groups have order $2$ and project surjectively onto $\Gal(K/\Q)$, $F/K$ is unramified at all finite places (and trivially at $\infty$ since $K$ is imaginary quadratic). Thus $d_F = |d_K|^{48} = 996^{48}$.
+
+The kernel of the parity map on $S_4 \times C_2 \times C_2$ is isomorphic to $S_4 \times C_2$ via $(\sigma, \epsilon_1) \mapsto (\sigma, \epsilon_1, \mathrm{sgn}(\sigma)\epsilon_1)$. Since $S_4 \times C_2$ has no quotient of order $3$, $F \cap H = K$. Therefore $L_0 = F H$ is unramified over $K$ with $\Gal(L_0/K) \cong S_4 \times C_2 \times C_3$, and the fixed field of $A_4 \times 1 \times 1$ in $L_0$ is $F^{A_4} H = K_{\mathrm{gen}} H = K_1$.
+\end{proof}
+
+The last step is an instance of a test used repeatedly below: if $F \supseteq K$ and $|d_F| = |d_K|^{[F:K]}$, then $F/K$ is unramified at every finite prime, because $|d_F| = |d_K|^{[F:K]} \, N_{K/\Q}(\mathfrak{d}_{F/K})$.
+
+Two unconditional class-group certificates complete the arithmetic input for the degree proof:
+\begin{equation}\label{eq:clgps}
+\Cl(K_1) \cong C_3, \qquad \Cl(F) \cong C_6.
+\end{equation}
+Both are computed and unconditionally certified (\texttt{abelianbnfcertify} $= 1$) with Page's \texttt{abelianbnf}~1.0~\cite{BFHP,Page} in PARI/GP~2.19.1; $\Cl(K_1) \cong C_3$ also agrees with Yamamura's supplement~\cite{Yamamura2001}.
+
+\section{A criterion for tower length at least four}\label{sec:criterion}
+
+The lower bound on the tower length needs much less than the full Galois group. The hypotheses below involve one unramified $S_4$-type extension and the parity of one class number. Yamamura's proof that the tower of $\Q(\sqrt{-856})$ has length at least~$4$~\cite[\S3]{Yamamura2001} has the same structure: an unramified $S_4$-extension, an unramified quadratic extension above it, and a central extension of $S_4$ by $C_2$. Theorem~\ref{thm:criterion} separates the group theory of that argument from the arithmetic.
+
+The idea is simple. The group $S_4$ has derived length~$3$, with derived series $S_4 \triangleright A_4 \triangleright V_4 \triangleright 1$. If a central $C_2$ sits on top of $S_4$ and survives into the third derived subgroup, the derived length becomes~$4$, and so does the tower length. The $C_2$ fails to survive only if its extension of $V_4$ is abelian, and an index-$3$ transfer shows that this would give an abelian quotient of even order of the Galois group over~$k$. An odd class number of $k$ rules that out.
+
+In practice $E$ arises as follows. Let $F/K$ be an unramified Galois extension with $\Gal(F/K) \cong S_4 \times \Lambda$ whose class group has $2$-rank~$1$. Then $F$ has a unique unramified quadratic extension $E$. By uniqueness $E$ is Galois over $K$, and $Z = \Gal(E/F)$. The field $k$ is then $F^{A_4 \times 1}$, an unramified abelian extension of $K$ of degree $2|\Lambda|$. So the criterion asks for the class group of $F$ modulo squares and the parity of the class number of $k$; it never needs a class group of a layer above~$F$.
+
+Throughout, $G^{(0)} = G$ and $G^{(j+1)} = [G^{(j)}, G^{(j)}]$ denote the derived series of a group $G$. For a number field $K$, put $K_0 = K$ and let $K_{j+1}$ be the Hilbert class field of $K_j$. The tower of $K$ has length $n$ if $n$ is the least index with $K_n = K_{n+1}$; thus length at least~$4$ means $K_3 \neq K_4$.
+
+The transfer step is used three times in this paper, so I state it once.
+
+\begin{lemma}\label{lem:transfer}
+Let $B$ be a finite group with a normal $2$-subgroup $U$ of index~$3$. If some $a \in U$ is central in $B$ and $a \notin [U, U]$, then $B$ has a nontrivial abelian quotient of $2$-power order.
+\end{lemma}
+
+\begin{proof}
+Let $c \in B$ have order~$3$; then $B = U \rtimes \langle c \rangle$, and conjugation by $c$ induces an automorphism $\alpha$ of $U^{\mathrm{ab}}$ with $\alpha^3 = 1$. With the transversal $\{1, c, c^2\}$, the transfer $\Psi : B \to U^{\mathrm{ab}}$ is the homomorphism $\Psi(u c^k) = \overline{u}\,\alpha(\overline{u})\,\alpha^2(\overline{u})$. Since $a$ is central, $\Psi(a) = \overline{a}^3$. The class $\overline{a}$ is nontrivial and has $2$-power order, so $\overline{a}^3 \ne 1$, and $\Psi(B)$ is a nontrivial abelian $2$-group.
+\end{proof}
+
+\begin{theorem}\label{thm:criterion}
+Let $K$ be a number field and let $E/K$ be a finite everywhere-unramified Galois extension with group $\Gamma = \Gal(E/K)$. Suppose that $\Gamma$ has a normal subgroup $Z$ of order~$2$ and a surjection $\Gamma \to S_4 \times \Lambda$ with kernel $Z$, where $\Lambda$ is abelian. Let $k \subseteq E$ be the fixed field of the preimage $B$ of $A_4 \times 1$. If the class number of $k$ is odd, then $\Gamma^{(3)} \ne 1$, and the Hilbert class field tower of $K$ has length at least~$4$.
+\end{theorem}
+
+\begin{proof}
+The extension $E/k$ is unramified and Galois with group $B$, so the maximal abelian subextension of $E/k$ lies in the Hilbert class field of $k$. Hence $|B^{\mathrm{ab}}|$ divides the class number of $k$ and is odd.
+
+Write $Z = \langle z \rangle$; a normal subgroup of order~$2$ is central. Let $U \le B$ be the preimage of $V_4 \times 1$, a normal subgroup of order~$8$ and index~$3$ in $B$. The group $U$ is non-abelian: otherwise $[U, U] = 1$, and Lemma~\ref{lem:transfer} with $a = z$ gives $B$ an abelian quotient of even order, a contradiction.
+
+Now suppose $\Gamma^{(3)} = 1$, so that $\Gamma^{(2)}$ is abelian. The image of $\Gamma^{(2)}$ in $S_4 \times \Lambda$ is $(S_4 \times \Lambda)^{(2)} = V_4 \times 1$, so every element of $U$ has the form $g$ or $z g$ with $g \in \Gamma^{(2)}$. Since $z$ is central, $U$ is abelian, a contradiction. Hence $\Gamma^{(3)} \neq 1$.
+
+For the tower, induction on $j$ shows that $E^{\Gamma^{(j)}} \subseteq K_j$, because $E^{\Gamma^{(j)}}$ is an unramified abelian extension of $E^{\Gamma^{(j-1)}}$. If the tower stopped at $K_3$, then $K_3$ would have class number~$1$ and would contain every unramified solvable extension of $K$, in particular $E$. Then $\Gamma$ would be a quotient of $\Gal(K_3/K)$, whose third derived subgroup is trivial; this is impossible.
+\end{proof}
+
+
+\begin{corollary}\label{cor:criterion-996}
+The Hilbert class field tower of $K = \Q(\sqrt{-249})$ has length at least~$4$, unconditionally.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:F-unram}, $F/K$ is unramified with $\Gal(F/K) \cong S_4 \times C_2$, and $\Cl(F) \cong C_6$ by~\eqref{eq:clgps}. So $F$ has a unique unramified quadratic extension $E$, Galois over $K$, and $\Gal(E/K) \to \Gal(F/K) \cong S_4 \times C_2$ has kernel $Z = \Gal(E/F)$ of order~$2$. The field $k = F^{A_4 \times 1}$ is an unramified $C_2 \times C_2$-extension of $K$. Since $\Cl(K)/\Cl(K)^2 \cong C_2 \times C_2$, it is the genus field $K_{\mathrm{gen}} = \Q(\sqrt{-1}, \sqrt{-3}, \sqrt{-83})$. PARI/GP certifies $\Cl(K_{\mathrm{gen}}) \cong C_3 \times C_3$ with \texttt{bnfcertify}, so the class number of $k$ is~$9$. Theorem~\ref{thm:criterion} applies.
+\end{proof}
+
+\begin{remark}\label{rem:856}
+Theorem~\ref{thm:criterion} also recovers Yamamura's unconditional lower bound for $d_K = -856$, $K = \Q(\sqrt{-214})$. Let $M$ be the splitting field of Yamamura's quartic $x^4 - 2x^3 + 5x^2 - 2x - 1$, which has Galois group $S_4$ and discriminant $-2^6 \cdot 107$. Then $M^{A_4} = \Q(\sqrt{-107}) \neq K$, so $F = K M$ has $\Gal(F/K) \cong S_4$. It has degree $48$ and discriminant $856^{24}$, so $F/K$ is unramified. \texttt{abelianbnf} certifies $\Cl(F) \cong C_6$. Since $\Cl(K) \cong C_6$, the field $k = F^{A_4}$ is the genus field $\Q(\sqrt{2}, \sqrt{-107})$, and \texttt{bnfcertify} gives $\Cl(k) \cong C_3 \times C_3$.
+\end{remark}
+
+Section~\ref{sec:survey} runs the same test on every imaginary quadratic field with $|d_K| \le 2000$.
+
+\section{The degree of \texorpdfstring{$\Kur$}{K\_ur}}\label{sec:degree}
+
+Here I prove the degree assertion $[\Kur : \Q] = 576$ of Theorem~\ref{thm:main}. Let $G = \Gal(\Kur/K)$ and $N = \Gal(\Kur/L_0)$. By Lemma~\ref{lem:F-unram}, $N$ is normal in $G$ with $G/N \cong S_4 \times C_2 \times C_3$. Under GRH, the Odlyzko--Poitou discriminant bound for root discriminant $\sqrt{996} \approx 31.5595$ gives $[\Kur : \Q] < 2400$~\cite[Table~1]{Yamamura2001}; the Poitou computation in Section~\ref{sec:1147}, with $y = 14.4$, reproduces this cap. Since $[L_0 : \Q] = 288$, this forces $|N| \le 8$.
+
+By class field theory, the abelianizations of the preimages $G_F = \Gal(\Kur/F)$ and $G_{K_1} = \Gal(\Kur/K_1)$ satisfy $|G_F^{\mathrm{ab}}| = |\Cl(F)| = 6$ and $|G_{K_1}^{\mathrm{ab}}| = |\Cl(K_1)| = 3$.
+
+\begin{proposition}\label{prop:degree}
+Let $G$ be a finite group with a normal subgroup $N$ such that $G/N \cong S_4 \times C_2 \times C_3$ and $|N| \le 8$. Let $G_F$ and $G_{K_1}$ be the preimages in $G$ of $1 \times 1 \times C_3$ and $A_4 \times 1 \times 1$, respectively. If $|G_F^{\mathrm{ab}}| = 6$ and $|G_{K_1}^{\mathrm{ab}}| \mid 3$, then $|N| = 2$ and $|G| = 288$.
+\end{proposition}
+
+\begin{proof}
+The strategy has two parts: first eliminate every non-$2$-power value of $|N| \le 8$ so that $|N| \mid 8$, and then use the central $C_3$-action on $N^{\mathrm{ab}}$ together with the transfer from $G_{K_1}$ to an index-$3$ subgroup to force $|N^{\mathrm{ab}}| = 2$, hence $|N| = 2$.
+
+First observe that $|G_F| = 3|N|$ and $|G_{K_1}| = 12|N|$. Since $|G_F^{\mathrm{ab}}| = 6$ divides $|G_F| = 3|N|$, the integer $|N|$ must be even, which excludes $|N| \in \{1, 3, 5, 7\}$.
+
+Next, suppose $|N| = 6$. By Sylow's theorem, $N$ has a unique (hence characteristic) Sylow $3$-subgroup $P_3$ of order $3$, which is therefore normal in $G$. If $N$ is abelian, then $N$ also has a unique characteristic Sylow $2$-subgroup $Q_2$ of order $2$, normal in $G$; the quotient $G_F / Q_2$ has order $9$ and is therefore abelian, contradicting $|G_F^{\mathrm{ab}}| = 6$. If $N$ is non-abelian, then $N \cong S_3$. Conjugation of $G_{K_1}$ on $P_3$ gives a homomorphism $G_{K_1} \to \Aut(P_3) \cong C_2$ whose image is nontrivial (because $N \le G_{K_1}$ acts nontrivially on $P_3$). This yields a quotient of $G_{K_1}$ of order $2$, contradicting $|G_{K_1}^{\mathrm{ab}}| \mid 3$. Thus $|N| \neq 6$, and it follows that $|N| \in \{2, 4, 8\}$, so $|N| \mid 8$.
+
+Now let $A = N^{\mathrm{ab}}$; then $|A| \mid 8$. Since $|N|$ is a power of $2$, a Sylow $3$-subgroup of $G_F$ has order $3$ and maps onto $G_F/N \cong C_3$; let $\sigma$ generate it. Conjugation by $\sigma$ defines an automorphism $\sigma_A \in \Aut(A)$ with $\sigma_A^3 = 1$. Since $G_F / N \cong C_3$ is generated by $\sigma$, the abelianization $G_F^{\mathrm{ab}}$ is the extension of $C_3$ by the coinvariants $A / [\sigma_A, A]$. As the endomorphism $a \mapsto \sigma_A(a) a^{-1}$ of the finite abelian group $A$ has kernel $A^{\sigma_A}$ and image $[\sigma_A, A]$, the $2$-part of $G_F^{\mathrm{ab}}$ has order $|A / [\sigma_A, A]| = |A^{\sigma_A}|$. Because $|G_F^{\mathrm{ab}}| = 6$, the fixed subgroup $A^{\sigma_A}$ has order $2$.
+
+Since $\sigma_A^3 = 1$ and $\sigma_A$ fixes exactly two elements of $A$, the other elements of $A$ lie in orbits of size~$3$, so $|A| \equiv 2 \pmod 3$. As $|A|$ divides~$8$, $|A| \in \{2, 8\}$.
+
+Suppose for contradiction that $|A| = 8$. Since $|N| \le 8$, this forces $N = A$ to be abelian of order $8$. Consider the norm $N_\sigma(a) = a \cdot \sigma_A(a) \cdot \sigma_A^2(a)$ on $A$. Since $a^9 = a$ on $A$, every $a \in A^{\sigma_A}$ satisfies $N_\sigma(a)^3 = a^9 = a$, and $a \mapsto (N_\sigma(a)^3,\, a \cdot N_\sigma(a)^{-3})$ is a bijection $A \cong A^{\sigma_A} \times \ker(N_\sigma)$. So $\ker(N_\sigma)$ has order~$4$; on it $\sigma_A$ fixes only the identity (if $\sigma_A(k) = k$ and $N_\sigma(k) = 1$, then $k^3 = 1$, hence $k = 1$), so $\ker(N_\sigma)$ consists of $1$ and one free $\sigma_A$-orbit. In $G/N \cong S_4 \times C_2 \times C_3$, the $S_4$ factor commutes with $C_3$, so conjugation by $G$ induces an action $\rho : S_4 \to \Aut(A)$ commuting with $\sigma_A$. Every transposition $s \in S_4$ has order $2$ and commutes with $\sigma_A$, so $\rho(s)$ preserves both $A^{\sigma_A}$ (order $2$, hence fixed pointwise) and $\ker(N_\sigma)$ (order $4$, consisting of $1$ and one free $\sigma_A$-orbit $\{x, \sigma_A(x), \sigma_A^2(x)\}$). So $\rho(s)$ permutes the three elements $x, \sigma_A(x), \sigma_A^2(x)$ and commutes with their $3$-cycle $\sigma_A$. The centralizer of a $3$-cycle in the symmetric group on three letters is the cyclic group it generates, of order $3$, and $\rho(s)$ has order dividing $2$; hence $\rho(s)$ fixes $\ker(N_\sigma)$ pointwise. Hence $\rho(s)$ is the identity on $A$ for every transposition $s$, and therefore $S_4$ acts trivially on $N$.
+
+In particular, $N$ is central in $G_{K_1}$. Let $U \trianglelefteq G_{K_1}$ be the preimage of $V_4 \subset A_4$; then $|U| = 32$, $[G_{K_1} : U] = 3$, $N \le Z(U)$, and $U/N \cong V_4$ has exponent $2$. For any $x, y \in U$ generating $U/N$, the commutator $[x, y]$ lies in $N \le Z(U)$, and $x^2 \in N \le Z(U)$ implies $[x, y]^2 = [x^2, y] = 1$. Since $U$ is generated by $x, y, N$, the commutator subgroup $[U, U]$ is generated by $[x, y]$, so $|[U, U]| \le 2$.
+
+Since $|N| = 8$ and $|[U, U]| \le 2$, there exists $a \in N \setminus [U, U]$, and $a$ is central in $G_{K_1}$. Lemma~\ref{lem:transfer}, applied to the $2$-group $U$ of index~$3$ in $G_{K_1}$, gives a nontrivial abelian $2$-group quotient of $G_{K_1}$, contradicting $|G_{K_1}^{\mathrm{ab}}| \mid 3$.
+
+This leaves $|A| = |N^{\mathrm{ab}}| = 2$. A finite $2$-group $N$ with cyclic abelianization is cyclic, by the Burnside basis theorem: $N/\Phi(N)$ is a quotient of $N^{\mathrm{ab}}$, hence cyclic, so $N$ is generated by one element. Therefore $|N| = |N^{\mathrm{ab}}| = 2$, and $|G| = 144 |N| = 288$.
+\end{proof}
+
+\section{Identification of \texorpdfstring{$\Gal(E/\Q)$}{Gal(E/Q)} and \texorpdfstring{$\Gal(\Kur/K)$}{Gal(K\_ur/K)}}\label{sec:group}
+
+Next I identify $\Gal(E/\Q)$ and $\Gal(\Kur/K)$, completing the Galois-group assertion of Theorem~\ref{thm:main}. Since $\Cl(F) \cong C_6$, the field $F$ has a unique unramified quadratic extension $E$; this needs no GRH. Uniqueness makes $E/\Q$ Galois of degree $192$. Since $[E:F] = 2$ and $[L_0:F] = 3$ are coprime, $E \cap L_0 = F$, so $E \cap H = K$ and
+\[
+\Gal(E H/K) \cong \Gal(E/K) \times C_3.
+\]
+Under GRH, Proposition~\ref{prop:degree} gives $[\Kur : L_0] = 2$, hence $\Kur = E H$.
+It remains to identify $J := \Gal(E/\Q)$ and its index-$2$ subgroup $J_K := \Gal(E/K)$.
+
+The canonical surjection $\pi : J \twoheadrightarrow \Gal(F/\Q) \cong S_4 \times C_2 \times C_2$ has kernel $\langle z \rangle$ of order $2$, which is central in $J$. For $g \in J$ write $(\pi(g))_1 \in S_4$ for the first component of $\pi(g)$. Let $B := \pi^{-1}(A_4 \times 1 \times 1) = \Gal(E/K_{\mathrm{gen}})$, of order $24$. The abelianization $B^{\mathrm{ab}}$ has odd order: $E/K_{\mathrm{gen}}$ is unramified with group $B$, so $|B^{\mathrm{ab}}|$ divides $h(K_{\mathrm{gen}}) = 9$ (Corollary~\ref{cor:criterion-996}).
+
+Let $T_J := (\GL_2(\F_3) \circ_{C_2} C_4) \rtimes_\alpha C_2$ be the group of order $192$ with underlying set $\GL_2(\F_3) \times \{0, 1\} \times \{0, 1\}$ and multiplication (the coordinates $u$ and $v$ will record the images of the two sign generators $(1, -1, 1)$ and $(1, 1, -1)$ of $\Gal(F/\Q)$)
+\[
+(g_1, u_1, v_1)(g_2, u_2, v_2) = \bigl(g_1 \cdot \alpha^{v_1}(g_2) \cdot (-I)^{u_1 u_2},\; u_1 \oplus u_2,\; v_1 \oplus v_2\bigr),
+\]
+where $\alpha(g) = (\det g)\cdot g \in \Aut(\GL_2(\F_3))$. Inside $T_J$, the index-$2$ subgroup $T_{J,K}$ defined by $\det(g)(-1)^{u+v} = 1$ is isomorphic to
+\[
+T_{96} := (\SL_2(\F_3) \rtimes Q_8) / \langle (-I, -1) \rangle,
+\]
+via $(A, i) \mapsto (A \cdot \mathrm{diag}(-1, 1), 0, 1)$ and $(A, j) \mapsto (A, 1, 1)$ (indeed, $(\mathrm{diag}(-1,1), 0, 1)^2 = (-I, 0, 0)$, $(I, 1, 1)^2 = (-I, 0, 0)$, and their commutator is $(-I, 0, 0)$).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Place & Inertia generator (image under $\pi$) & Frobenius (image under $\pi$) & Used to show \\
+\midrule
+$83$ & $s$: $((0\,1), 1, 1)$, $s^2 = 1$ & --- & $sc = c^2 s$, $si = zis$ \\
+$3$ & $v$: $(1, 1, -1)$, $v^2 = 1$ & $f_3$: $(\text{$3$-cycle}, -1, \ast)$, commutes with $v$ & $uv = vu$ \\
+$2$ & $t_2$: $((0\,1)(2\,3), -1, 1)$, $t_2^2 = 1$ & $f_2$: $(\text{$4$-cycle}, \ast, \ast)$, commutes with $t_2$ & $u^2 = z$, $su = us$ \\
+$\infty$ & $\tau$: $((0\,1), -1, -1)$, $\tau^2 = 1$ & --- & $sv = zvs$ \\
+\bottomrule
+\end{tabular}
+\caption{Local data for $E/\Q$ used in the proof of Proposition~\ref{prop:group}. Each inertia group has order~$2$ because $E/K$ is unramified; $\ast$ marks a component that the proof does not need.}
+\label{tab:local}
+\end{table}
+
+\begin{proposition}\label{prop:group}
+With notation as above, $J \cong T_J$ and $J_K \cong T_{96}$. Consequently $\Gal(E H/K) \cong T_{96} \times C_3$, and under GRH $\Gal(\Kur/K) \cong T_{96} \times C_3$.
+\end{proposition}
+
+\begin{proof}
+The idea is that $J$, a central extension of $S_4 \times C_2 \times C_2$ by $\langle z \rangle$, is pinned down in three stages. Over $A_4$ the extension cannot split, because $|B^{\mathrm{ab}}|$ is odd (the same mechanism as in Theorem~\ref{thm:criterion}); this forces the preimage of $S_4$ to be $\GL_2(\F_3)$. What remains is to find how the lifts $u, v$ of the two sign generators $(1, -1, 1)$ and $(1, 1, -1)$ square and commute with $\GL_2(\F_3)$, and this is read off from the local data in Table~\ref{tab:local}. Concretely, the proof builds five generators $z, i, j, c, s \in J$ satisfying a presentation of $\GL_2(\F_3)$ and then determines $u$ and~$v$, in five steps. (The group theory of each step is also checked in Lean, Appendix~\ref{sec:lean}.)
+
+\emph{Step 1: centralizers.} Any $g \in J$ with $(\pi(g))_1 = 1$ centralizes $B$: conjugation by $g$ induces the identity on $B / \langle z \rangle \cong A_4$, so $b \mapsto g b g^{-1} b^{-1}$ is a homomorphism $B \to \langle z \rangle \cong C_2$, which is trivial because $|B^{\mathrm{ab}}|$ is odd.
+
+\emph{Step 2: the quaternion layer.} Let $U := \pi^{-1}(V_4 \times 1 \times 1) \trianglelefteq B$ (order $8$, index $3$ in $B$). The subgroup $U$ is non-abelian, since otherwise Lemma~\ref{lem:transfer} with $a = z$ would give $B$ an abelian quotient of even order. Pick a lift $c_0 \in B$ of the $3$-cycle $\gamma = (0\,2\,1) \in A_4$, and let $c = c_0$ if $c_0^3 = 1$ and $c = z c_0$ if $c_0^3 = z$. Then $c^3 = 1$ and $\pi(c) = (\gamma, 1, 1)$. Conjugation by $c$ permutes the three nontrivial cosets of $\langle z \rangle$ in $U$ transitively, so all elements of $U \setminus \langle z \rangle$ have the same square in $\langle z \rangle$. That square cannot be $1$ (a group of exponent $2$ is abelian), so $x^2 = z$ for every $x \in U \setminus \langle z \rangle$.
+
+\emph{Step 3: local data (Table~\ref{tab:local}).} Inspect the four ramified or archimedean places of $E/\Q$. Because $E/K$ is unramified, the inertia group at each finite prime $p \in \{2, 3, 83\}$ has order $2$ and is therefore central in its decomposition group. At $p = 83$, inertia gives an involution $s \in J$ with $s^2 = 1$ and $\pi(s) = ((0\,1), 1, 1)$. At $p = 3$, inertia gives an involution $v \in J$ with $v^2 = 1$ and $\pi(v) = (1, 1, -1)$, while Frobenius at $3$ gives $f_3 \in J$ commuting with $v$ such that $(\pi(f_3))_1 \in A_4$ (a $3$-cycle) and second component $-1$ (since $\Q(\sqrt{-1})$ is inert at $3$). At $p = 2$, inertia gives an involution $t_2 \in J$ with $t_2^2 = 1$ and $\pi(t_2) = ((0\,1)(2\,3), -1, 1)$; Frobenius at $2$ exchanges the two inertia orbits in $K_f$ (as $f = 2$) and is odd in $S_4$ (since $\Q(\sqrt{-83})$ is inert at $2$), so it is a $4$-cycle squaring to $(0\,1)(2\,3)$, and lifting it gives $f_2 \in J$ commuting with $t_2$ such that $(\pi(f_2))_1^2 = (0\,1)(2\,3)$ and $\mathrm{sgn}((\pi(f_2))_1) = -1$. Finally, at $\infty$, $K_f$ has signature $(2,1)$ and both $\Q(\sqrt{-1})$ and $\Q(\sqrt{-3})$ are imaginary, so complex conjugation gives an involution $\tau \in J$ with $\tau^2 = 1$ and (after conjugating in $J$ if necessary) $\pi(\tau) = ((0\,1), -1, -1)$.
+
+\emph{Step 4: the subgroup $\GL_2(\F_3)$.} Pin down the subgroup generated by $z, i, j, c, s$. Since $(0\,1)\gamma(0\,1) = \gamma^2$, conjugation gives $s c s^{-1} \in \{c^2, z c^2\}$; cubing rules out $z c^2$, so $s c = c^2 s$. Pick $i_0 \in U$ lifting $((0\,1)(2\,3), 1, 1)$ and set $j_0 = c i_0 c^{-1}$ (which lifts $((0\,2)(1\,3), 1, 1)$). Then $c j_0 c^{-1} \in \{i_0 j_0, z i_0 j_0\}$; replacing $i_0$ by $i = z i_0$ if necessary (and setting $j = c i c^{-1}$) gives $c j = i j c$. Since $i, j, ij \in U \setminus \langle z \rangle$, they satisfy $i^2 = j^2 = (ij)^2 = z$, whence $ij = z j i$. Moreover, $(0\,1)$ commutes with $(0\,1)(2\,3)$, so $s i s^{-1} \in \{i, z i\}$. If $s i s^{-1} = i$, then $s j s^{-1} = s c i c^{-1} s^{-1} = c^2 i c = c j c^{-1} = ij$, and conjugating once more by $s$ gives $j = s(ij)s^{-1} = i(ij) = z j$, impossible. Thus $s i = z i s$, and conjugating $j = c i c^{-1}$ by $s$ gives $s j = z i j s$.
+
+The five elements $z, i, j, c, s$ now satisfy
+\begin{gather*}
+z^2 = s^2 = c^3 = 1,\qquad i^2 = j^2 = z,\qquad ij = zji,\qquad cic^{-1} = j,\\
+cjc^{-1} = ij,\qquad sc = c^2 s,\qquad si = zis,\qquad sj = zijs,
+\end{gather*}
+with $z$ central. These relations let one rewrite every word in $z, i, j, c, s$ in the form $z^a i^b j^d c^e s^f$ ($a,b,d,f \in \{0,1\}$, $e \in \{0,1,2\}$), so a group they present has order at most $48$. The matrices
+\[
+-I,\quad
+\begin{pmatrix}0&1\\2&0\end{pmatrix},\quad
+\begin{pmatrix}2&1\\1&1\end{pmatrix},\quad
+\begin{pmatrix}1&0\\1&1\end{pmatrix},\quad
+\begin{pmatrix}2&0\\0&1\end{pmatrix}
+\in \GL_2(\F_3),
+\]
+satisfy the same relations and generate $\GL_2(\F_3)$, of order $48$, so the relations present $\GL_2(\F_3)$. This yields a homomorphism $\varphi_{\GL} : \GL_2(\F_3) \to J$ covering the projective isomorphism $\mathrm{PGL}_2(\F_3) \cong S_4$.
+
+\emph{Step 5: the lifts $u$ and $v$.} Determine $u$ and $v$. Writing $\pi(f_3) = (\sigma_3, -1, \epsilon_3)$ with $\sigma_3 \in A_4$, choose $b_3 \in B$ lifting $(\sigma_3, 1, 1)$ and set $u := b_3^{-1} f_3$ if $\epsilon_3 = 1$, or $u := b_3^{-1} f_3 v$ if $\epsilon_3 = -1$. Then $\pi(u) = (1, -1, 1)$, and since $b_3 \in B$ and $f_3$ both commute with $v$, it follows that $u v = v u$. By Step~1, both $u$ and $v$ centralize $B$.
+
+At $p = 2$, $t_2$ lies in $\{i u, z i u\}$. Since $u$ commutes with $i \in B$ and $i^2 = z$, $1 = t_2^2 = i^2 u^2 = z u^2$, so $u^2 = z$. Next, choose $g_S \in J$ lifting $((\pi(f_2))_1, 1, 1)$. Then $g_S^{-1} f_2$ has trivial $S_4$-component, so it lies in $\langle z, u, v \rangle$, commutes with both $i$ and $u$, and hence commutes with $t_2$. Since $f_2$ commutes with $t_2$, so does $g_S$. Meanwhile, $g_S^2$ lifts $((\pi(f_2))_1^2, 1, 1) = ((0\,1)(2\,3), 1, 1) = \pi(i)$, so $g_S^2 \in \{i, z i\}$, which implies that $g_S$ commutes with $i$. Since $g_S$ commutes with both $i$ and $t_2 \in \{i u, z i u\}$, it commutes with $u$. Finally, $s g_S^{-1}$ has even $S_4$-component, so $s g_S^{-1} \in B$ commutes with $u$; hence $s u = u s$.
+
+At $\infty$, $\tau \in \{s u v, z s u v\}$. The commutator $s v s^{-1} v^{-1}$ lies in $\langle z \rangle$. If $s v = v s$, then $s, u, v$ pairwise commute and $(s u v)^2 = s^2 u^2 v^2 = z$, contradicting $\tau^2 = 1$. Therefore $s v = z v s$.
+
+Combining these relations, $u$ commutes with $\varphi_{\GL}(\GL_2(\F_3))$, while $v$ commutes with $\varphi_{\GL}(\SL_2(\F_3))$ and satisfies $v s = z s v$, i.e. $v\,\varphi_{\GL}(g)\,v^{-1} = \varphi_{\GL}(\alpha(g))$ for all $g \in \GL_2(\F_3)$. Hence
+\[
+\Phi : T_J \longrightarrow J, \qquad (g, m, n) \longmapsto \varphi_{\GL}(g)\, u^{m}\, v^{n}
+\]
+is a group homomorphism. Applying $\pi$ shows that $\ker \Phi$ lies in $\{(I,0,0), (-I, 0, 0)\}$, and $\Phi(-I, 0, 0) = z \neq 1$, so $\Phi$ is injective. Since $|T_J| = 192 = |J|$, $\Phi$ is an isomorphism. Moreover, $\Phi$ intertwines the parity condition $\det(g)(-1)^{m+n} = 1$ on $T_J$ with the parity condition cutting out $K$ on $S_4 \times C_2 \times C_2$, so $\Phi$ restricts to an isomorphism $T_{J,K} \cong J_K$, giving $J_K \cong T_{96}$.
+\end{proof}
+
+The derived series of $T_{96} \times C_3$ gives the length of the Hilbert class field tower of $K$.
+
+\begin{corollary}\label{cor:tower-length}
+The group $G = T_{96} \times C_3$ is solvable of derived length~$4$, with derived series
+\[
+G = G^{(0)} \triangleright G^{(1)} \triangleright G^{(2)} \triangleright G^{(3)} \triangleright G^{(4)} = 1
+\]
+of orders $288, 24, 8, 2, 1$, where $G^{(1)} \cong \SL_2(\F_3)$, $G^{(2)} \cong Q_8$, $G^{(3)} \cong C_2$, and the successive abelian quotients are $C_6 \times C_2$, $C_3$, $C_2 \times C_2$, and $C_2$. Unconditionally, the Hilbert class field tower of $K = \Q(\sqrt{-249})$ has length at least~$4$. Under Dedekind GRH it is
+\[
+K \subsetneq K_1 \subsetneq K_2 \subsetneq K_3 = L_0 \subsetneq K_4 = E H = \Kur,
+\]
+of length exactly~$4$.
+\end{corollary}
+
+\begin{proof}
+Since $C_3$ is abelian, $(T_{J,K} \times C_3)^{(k)} = T_{J,K}^{(k)} \times 1$ for every $k \ge 1$. Inside $T_{J,K}$, the commutator subgroup $T_{J,K}^{(1)}$ lies in the normal subgroup $D_1 = \{(g, 0, 0) : g \in \SL_2(\F_3)\} \cong \SL_2(\F_3)$ because $T_{J,K}/D_1 \cong C_2 \times C_2$ is abelian. Conversely, $D_1$ is generated by $Q_8 \le \SL_2(\F_3)$ and the $3$-cycle $c$; since $t = (\mathrm{diag}(-1,1), 0, 1) \in T_{J,K}$ satisfies $[t, c] = c$ (as $t c t^{-1} = c^2$), so $c \in T_{J,K}^{(1)}$, while $[c, j] = i$ and $[c, i] = ij$ put $Q_8 \le T_{J,K}^{(1)}$, so $T_{J,K}^{(1)} = D_1$ (order $24$). Next, $D_1^{(1)} = Q_8$ (order $8$, since $D_1/Q_8 \cong C_3$ and $i, ij \in [D_1, D_1]$), $Q_8^{(1)} = \langle -I \rangle \cong C_2$ (order $2$), and $C_2^{(1)} = 1$.
+
+The unconditional lower bound is Corollary~\ref{cor:criterion-996}. It also follows from Proposition~\ref{prop:group} by the last paragraph of the proof of Theorem~\ref{thm:criterion}, applied to $E H$, since $G^{(3)} \neq 1$.
+
+Under GRH, $E H = \Kur$ by Theorem~\ref{thm:main}. Then every $K_k$ lies in $E H$, and $K_k$ is the fixed field of $G^{(k)}$, because $\Gal(E H/K_{k-1})^{\mathrm{ab}}$ is the Galois group of the Hilbert class field of $K_{k-1}$. This gives the displayed tower, with $K_3 = (E H)^{G^{(3)}} = L_0$ since $G^{(3)} = \langle z \rangle = \Gal(E H / L_0)$.
+\end{proof}
+
+\begin{remark}
+In Yamamura's tables~\cite{Yamamura1997,Yamamura2001}, which assume GRH, every determined field with $|d_K| < 1000$ other than $-856$ has tower length at most~$3$. The groups for $d_K = -856$ ($\GL_2(\F_3) \times C_3$, order $144$) and $d_K = -996$ have the same derived subgroup chain $\SL_2(\F_3) \triangleright Q_8 \triangleright C_2 \triangleright 1$, and $T_{96} \times C_3$ is twice as large.
+\end{remark}
+
+\section{An explicit defining polynomial for \texorpdfstring{$E$}{E}}\label{sec:poly}
+
+The field $E$ can be written down explicitly, without GRH. Inside $\GL_2(\F_3) \le T_J$, the dihedral subgroup $S_3 = \langle c, s \rangle$ of order $6$ meets the centre $\langle z \rangle$ trivially and contains no nontrivial normal subgroup of $T_J$. Its fixed field $E_{32} := E^{S_3}$ therefore has degree $192/6 = 32$ over $\Q$ and normal closure $E$. The image of $S_3$ in $S_4$ is the stabilizer of a root of $f$, so $K_{16} := F^{S_3}$ equals $K_f(\sqrt{-1}, \sqrt{-3})$ for that root. It has degree $16$ over $\Q$ and discriminant $2^{16} \cdot 3^8 \cdot 83^4$, and $[E_{32} : K_{16}] = 2$. The extension $E/F$ is unramified. The extension $F/K_{16}$ is ramified only at the four primes of $K_{16}$ above $83$ that are unramified over $\Q$; in $F$ they acquire ramification index~$2$. So $E_{32}/K_{16}$ is unramified outside those four primes.
+
+Exact computation in PARI/GP certifies $\Cl(K_{16}) = 1$ (\texttt{bnfcertify} $= 1$). The ray class group of $K_{16}$ modulo the product of these four primes is $C_{24} \times C_2$, which has three quadratic quotients: one gives $K_{32} := K_{16}(\sqrt{-83}) = F^{\langle \gamma \rangle}$ (with conductor norm $83^8$), and the other two are conjugate over $\Q$ with conductor norm $83^4$ and define $E_{32}$. Applying \texttt{bnrclassfield} and \texttt{polredbest} produces the explicit polynomial below.
+
+\begin{proposition}\label{prop:poly}
+Let
+\begin{align*}
+P_{32}(x) &= x^{32} - 10x^{31} + 47x^{30} - 150x^{29} + 381x^{28} - 812x^{27} + 1535x^{26} - 2752x^{25} \\
+&\quad + 4654x^{24} - 7136x^{23} + 10221x^{22} - 13930x^{21} + 17779x^{20} - 20958x^{19} \\
+&\quad + 23578x^{18} - 24966x^{17} + 25050x^{16} - 22906x^{15} + 20888x^{14} - 16766x^{13} \\
+&\quad + 13472x^{12} - 9344x^{11} + 6760x^{10} - 4050x^9 + 2394x^8 - 1358x^7 \\
+&\quad + 626x^6 - 292x^5 + 128x^4 - 42x^3 + 16x^2 - 6x + 1.
+\end{align*}
+Then $P_{32}$ is irreducible over $\Q$, the field $E_{32} = \Q[x]/(P_{32})$ has discriminant $2^{32}\cdot 3^{16}\cdot 83^{12}$, and $E_{64} := E_{32}(\sqrt{-83})$ has degree $64$ and discriminant $996^{32}$. Consequently $E_{64}/K_{32}$ is everywhere unramified of degree $2$, and $E = F \cdot E_{32}$ is unconditionally the unique unramified quadratic extension of $F$.
+\end{proposition}
+
+\begin{proof}
+The irreducibility of $P_{32}$, the degree of $E_{64}$ and the exact field discriminants $d_{E_{32}} = 2^{32}\cdot 3^{16}\cdot 83^{12}$ and $d_{E_{64}} = 2^{64}\cdot 3^{32}\cdot 83^{32} = 996^{32}$ are computed directly in PARI/GP. Since $E_{64}$ contains $\sqrt{-1}$, $\sqrt{-3}$ and $\sqrt{-83}$, it contains $K$, with $[E_{64}:K] = 32$; as $d_{E_{64}} = |d_K|^{32}$, the extension $E_{64}/K$ is everywhere unramified. Because $E_{64} \supset K_{32}$ has degree $2$ over $K_{32}$ and $[F : K_{32}] = 3$ is odd, the compositum $F \cdot E_{64} = F \cdot E_{32}$ is an everywhere-unramified quadratic extension of $F$. By $\Cl(F) \cong C_6$, this extension is unique and must equal $E$.
+\end{proof}
+
+As a consistency check on Proposition~\ref{prop:group}, I factored $P_{32}(x) \bmod p$ over all $1{,}220$ primes $p \le 10{,}000$ not dividing $\mathrm{disc}(P_{32})$. Exactly $8$ distinct Frobenius cycle types occur, matching the $8$ cycle types of the permutation action of $T_J$ on the $32$ cosets of $S_3$; Table~\ref{tab:frob} compares the exact Chebotarev densities with the observed counts.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Cycle type & Elements in $T_J$ & Exact density & Count ($p \le 10{,}000$) & Observed \\
+\midrule
+$1^{32}$ & $1/192$ & $0.00521$ & $4$ & $0.00328$ \\
+$1^8, 2^{12}$ & $12/192$ & $0.06250$ & $69$ & $0.05656$ \\
+$2^{16}$ & $27/192$ & $0.14062$ & $161$ & $0.13197$ \\
+$1^8, 3^8$ & $8/192$ & $0.04167$ & $48$ & $0.03934$ \\
+$4^8$ & $40/192$ & $0.20833$ & $252$ & $0.20656$ \\
+$2^4, 6^4$ & $24/192$ & $0.12500$ & $156$ & $0.12787$ \\
+$8^4$ & $48/192$ & $0.25000$ & $317$ & $0.25984$ \\
+$4^2, 12^2$ & $32/192$ & $0.16667$ & $213$ & $0.17459$ \\
+\midrule
+Total & $192/192$ & $1.00000$ & $1{,}220$ & $1.00000$ \\
+\bottomrule
+\end{tabular}
+\caption{Frobenius cycle types of $P_{32}(x) \bmod p$ across all $1{,}220$ good primes $p \le 10{,}000$, compared with the permutation action of $T_J$ on $T_J / S_3$.}
+\label{tab:frob}
+\end{table}
+
+\section{Beyond Yamamura's range: the field \texorpdfstring{$\Q(\sqrt{-1147})$}{Q(sqrt(-1147))}}\label{sec:1147}
+
+The method of Sections~2--\ref{sec:group} also applies outside Yamamura's range. In this section it is applied to $K' = \Q(\sqrt{-1147})$, where $d_{K'} = -1147 = (-31)\cdot 37$ and $\sqrt{1147} \approx 33.8674$. Notation parallels the $-996$ case, with primes: $K'_k$ is the $k$-th Hilbert class field of $K'$, $H'$ is the unramified cyclic cubic extension of $K'$, and $F' \subset E'$ play the roles of $F \subset E$.
+
+\begin{theorem}\label{thm:1147}
+Let $K' = \Q(\sqrt{-1147})$ and let $K'_{\mathrm{ur}}$ be its maximal everywhere-unramified extension. Assume the Generalized Riemann Hypothesis for Dedekind zeta functions of number fields. Then $[K'_{\mathrm{ur}} : \Q] = 288$, $[K'_{\mathrm{ur}} : K'] = 144$,
+\[
+\Gal(K'_{\mathrm{ur}} / K') \cong \GL_2(\F_3) \times C_3,
+\]
+and the Hilbert class field tower of $K'$ terminates at $K'_4 = K'_{\mathrm{ur}}$ with exact length~$4$.
+
+Unconditionally, $K'$ has an everywhere-unramified extension $E' H' / K'$ of degree $144$ with Galois group $\GL_2(\F_3) \times C_3$, so its Hilbert class field tower has length at least~$4$. The Galois group of the degree-$96$ field $E'/\Q$ is isomorphic to the diagonal subgroup $T'_{96} := \{(g, e, e) : g \in \GL_2(\F_3),\, e \in \{0,1\}\}$ of index~$2$ in $T_J$, and $E'$ is the normal closure over $\Q$ of the degree-$16$ field $E'_{16} = \Q[x]/(P_{16})$ of Proposition~\ref{prop:poly1147}.
+\end{theorem}
+
+\subsection{Tower construction and class-group inputs}
+
+Exact computation in PARI/GP with \texttt{bnfcertify} unconditionally certifies $\Cl(K') \cong C_6$ and $\Cl(K'_1) \cong C_3$, where the Hilbert class field $K'_1 = K'_{\mathrm{gen}} \cdot H'$ has degree $12$ over $\Q$ and discriminant $1147^6$, and $K'_{\mathrm{gen}} = \Q(\sqrt{-31}, \sqrt{37})$ is the genus field. Using \texttt{abelianbnf}~1.0~\cite{Page}, the second Hilbert class field $K'_2$ (degree $36$, discriminant $1147^{18}$) is unconditionally certified (\texttt{abelianbnfcertify} $= 1$) to have $\Cl(K'_2) \cong C_2 \times C_2$.
+
+To build the $\GL_2(\F_3)$ branch over $K'$, observe that the Hilbert class field of $\Q(\sqrt{-31})$ is the splitting field of $x^3 + x - 1$, so $L_{12} := K'_{\mathrm{gen}} \cdot \mathrm{Spl}(x^3 + x - 1)$ has degree $12$ over $\Q$, discriminant $1147^6$, $\Gal(L_{12}/\Q) \cong S_3 \times C_2$, and $\Gal(L_{12}/K') \cong S_3$. PARI/GP gives $\Cl(L_{12}) \cong C_6 \times C_2$, and the corresponding unramified $C_2 \times C_2$-extension of $L_{12}$ is a field $F'$ of degree $48$ and discriminant $1147^{24}$ with $\Gal(F'/K') \cong S_4$. (These two facts are used only to find $F'$; its discriminant and Galois group are then checked directly.) \texttt{abelianbnf}~1.0 certifies $\Cl(F') \cong C_6$ unconditionally (\texttt{abelianbnfcertify} $= 1$), so $F'$ has a unique unramified quadratic extension $E'$, of degree $96$ and discriminant $1147^{48}$. To write $E'$ down, let $F'_{24} \subset F'$ be the fixed field of an element of order $2$ in $\Gal(F'/L_{12}) \cong V_4$. Its unramified cyclic quartic extension, computed with \texttt{bnrclassfield}, is a field of degree $96$ and discriminant $1147^{48}$ that is Galois over $\Q$. It contains $F'_{24}$, hence the normal closure $F'$ of $F'_{24}$, so it is $E'$.
+
+The unconditional lower bound on the tower length already follows from Theorem~\ref{thm:criterion}, with $\Lambda = 1$. The group $\Cl(F') \cong C_6$ has $2$-rank~$1$, and $k = F'^{A_4}$ is an unramified quadratic extension of $K'$. Since $\Cl(K') \cong C_6$, it is $K'_{\mathrm{gen}}$, and PARI/GP certifies $\Cl(K'_{\mathrm{gen}}) \cong C_3 \times C_3$ with \texttt{bnfcertify}. So the tower of $K'$ has length at least~$4$ unconditionally, before $\Gal(E'/\Q)$ is identified. The identification below is needed for the exact structure in Theorem~\ref{thm:1147}.
+
+A direct computation in PARI/GP (Appendix~\ref{sec:lean}) gives $\Gal(E'/\Q)$ as a group of permutations of the $96$ roots of a defining polynomial, together with an explicit isomorphism with $T'_{96}$ checked on every product of an element with a generator; the group is \texttt{SmallGroup(96, 193)}. Under this isomorphism $\Gal(E'/K')$ is the subgroup $\{(g, e, e) : \det g = (-1)^e\}$. The subgroups $\{(g, 0, 0)\}$ and $\{(g, e, e) : \det g = (-1)^e\}$ are both isomorphic to $\GL_2(\F_3)$, the second via $g \mapsto (g, e(g), e(g))$ with $(-1)^{e(g)} = \det g$; the third subgroup of index~$2$, $\{(g, e, e) : \det g = 1\}$, is not. Hence $\Gal(E'/K') \cong \GL_2(\F_3)$. Since $\GL_2(\F_3)^{\mathrm{ab}} \cong C_2$, $E' \cap H' = K'$, giving an everywhere-unramified extension $E' H' / K'$ of degree $144$ ($[E' H' : \Q] = 288$) with Galois group $\GL_2(\F_3) \times C_3$.
+
+Two inputs depend on GRH. First, \texttt{abelianbnfinit} gives $\Cl(E') \cong C_3$ under GRH; unlike the class groups above, this one is not certified. Second, the degree cap. For a totally complex field of degree $n$, GRH and Poitou's explicit formula~\cite{Poitou1977} give
+\[
+\log \mathrm{rd} \ge \gamma + \log 8\pi - \int_0^\infty \frac{1 - F(x)}{2 \sinh(x/2)}\,dx - \frac{4}{n} \int_0^\infty F(x) \cosh(x/2)\,dx
+\]
+for every even $F \ge 0$ with $F(0) = 1$ and nonnegative Fourier transform. With Odlyzko's function $F(x) = (1 - |x|/y)\cos(\pi x/y) + \frac{1}{\pi}\sin(\pi |x|/y)$ on $|x| \le y$ (and $F = 0$ outside) and $y = 16.2$, numerical integration gives $\mathrm{rd} \ge 33.8957$ for every $n \ge 6336$, which exceeds $\sqrt{1147} \approx 33.8674$. (The same formula with $y = 14.4$ reproduces Yamamura's cap $[\Kur : \Q] < 2400$ for $-996$.) Hence $[K'_{\mathrm{ur}} : \Q] < 6336$, and $N' := \Gal(K'_{\mathrm{ur}} / E' H')$ has order at most $\lfloor 6335/288 \rfloor = 21$. (Proposition~\ref{prop:1147-max} below is stated with $|N'| \le 22$, which covers this.)
+
+\subsection{Maximality and exact tower length}
+
+Here the cap allows $|N'|$ up to~$21$, against $|N| \le 8$ for $-996$, and the class group of $F'$ alone does not control so large a group. The maximality argument therefore uses three class groups, those of $E'$ (under GRH), $K'_1$ and~$K'_2$.
+
+\begin{proposition}\label{prop:1147-max}
+Let $G'$ be a finite group with a normal subgroup $N'$ such that $G'/N' \cong \GL_2(\F_3) \times C_3$ and $|N'| \le 22$. Let $G'_{E'}$, $G'_{K'_1}$, and $G'_{K'_2}$ be the preimages in $G'$ of $1 \times C_3$, $\SL_2(\F_3) \times 1$, and $Q_8 \times 1$, respectively. If $|(G'_{E'})^{\mathrm{ab}}| = 3$, $|(G'_{K'_1})^{\mathrm{ab}}| = 3$, and $|(G'_{K'_2})^{\mathrm{ab}}| = 4$, then $|N'| = 1$ and $G' \cong \GL_2(\F_3) \times C_3$. Moreover, the derived series of $G'$ has orders $144, 24, 8, 2, 1$.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that $|N'| > 1$. Every group of order at most $22$ is solvable (the smallest non-abelian simple group has order $60$), so the abelianization $A = (N')^{\mathrm{ab}}$ satisfies $1 < |A| \le 22$. Fix a prime $p \mid |A|$ and let $\bar G$ be the quotient of $G'$ by $[N', N']$ and by the $p'$-part of $A$. Then $A_p = \ker(\bar G \twoheadrightarrow \GL_2(\F_3) \times C_3)$ is a nontrivial abelian $p$-group with $|A_p| \le 22$. The preimages $\bar G_{E'}$, $\bar G_{K'_1}$, $\bar G_{K'_2}$ of $1 \times C_3$, $\SL_2(\F_3) \times 1$ and $Q_8 \times 1$ in $\bar G$ are quotients of the corresponding subgroups of $G'$, so their abelianizations have orders dividing $3$, $3$ and $4$. The three primes need different subgroups; the case $p = 2$ is the only one that uses the $\GL_2(\F_3)$-action.
+
+\emph{The case $p = 3$.} Here $\bar G_{E'}$ is a finite $3$-group of order $3|A_p| \ge 9$ with $|(\bar G_{E'})^{\mathrm{ab}}| \mid 3$. A finite $3$-group with cyclic abelianization is cyclic, forcing $|\bar G_{E'}| \le 3$, a contradiction.
+
+\emph{The case $p = 2$.} Let $\sigma \in \Aut(A_2)$ be the conjugation action of the central $C_3$ factor. As in the proof of Proposition~\ref{prop:degree}, the $2$-part of $(\bar G_{E'})^{\mathrm{ab}}$ has order $|A_2^{\sigma}|$, so $|(\bar G_{E'})^{\mathrm{ab}}| \mid 3$ forces $\sigma$ to fix only the identity. The other elements of $A_2$ fall into free orbits of size~$3$, so $|A_2| \equiv 1 \pmod{3}$; since $1 < |A_2| \le 22$ is a power of $2$, $|A_2| \in \{4, 16\}$. An abelian group of order $16$ with a fixed-point-free automorphism of order $3$ is $C_2^4$ or $C_4^2$: the groups $C_{16}$ and $C_8 \times C_2$ have automorphism groups of $2$-power order, and $C_4 \times C_2^2$ has the characteristic subgroup $2A_2$ of order $2$, which every automorphism fixes. The $\GL_2(\F_3)$-action on $A_2$ commutes with $\sigma$ and therefore maps into the centralizer $C_{\Aut(A_2)}(\sigma)$. Since $\sigma$ has order~$3$ and fixes only the identity, it satisfies $\sigma^2 + \sigma + 1 = 0$ on $A_2$, so $A_2$ is a module over $\Z[\omega]$ with $\omega$ a primitive cube root of unity, and $C_{\Aut(A_2)}(\sigma)$ is the group of $\Z[\omega]$-linear automorphisms. For $A_2 \cong C_2^2$ this is $\F_4^\times$, of order $3$; for $A_2 \cong C_2^4 \cong \F_4^2$ it is $\GL_2(\F_4)$, of order $(16-1)(16-4) = 180$; and for $A_2 \cong C_4^2 \cong \Z[\omega]/4$ it is $(\Z[\omega]/4)^\times$, of order $16 - 4 = 12$. In each case the image of $\GL_2(\F_3)$ has order dividing both $48$ and $3$, $180$ or $12$, hence at most $12$, so the kernel is a normal subgroup of index at most $12$. The normal subgroups of $\GL_2(\F_3)$ are $1$, $\{\pm I\}$, $Q_8$, $\SL_2(\F_3)$ and $\GL_2(\F_3)$, of indices $48, 24, 6, 2, 1$, so the kernel contains $Q_8$ and $Q_8$ acts trivially on $A_2$. Thus $A_2$ is central in $U = \bar G_{K'_2}$ with $U/A_2 \cong Q_8$. Picking lifts $x, y \in U$ of standard generators $i, j \in Q_8$, the relations $x^2 \equiv y^2 \equiv (xy)^2 \pmod{A_2}$ give $[x, y] \in x^2 A_2$, and $x^2 \in y^2 A_2$ commutes with $y$. So $[x, y]$ is central, $[x, y]^2 = [x^2, y] = 1$, and $|[U, U]| \le 2$. Therefore $|U^{\mathrm{ab}}| = |U|/|[U, U]| \ge 4|A_2| \ge 16 > 4$, contradicting $|U^{\mathrm{ab}}| \mid 4$.
+
+\emph{The case $p \ge 5$.} Then $|A_p| = p$, so $\Aut(A_p)$ is abelian and $\SL_2(\F_3) = [\GL_2(\F_3), \GL_2(\F_3)]$ acts trivially on $A_p$. Thus $A_p$ is central in $\bar G_{K'_1}$ with quotient $\SL_2(\F_3)$ of order $24$ coprime to $p$. By the Schur--Zassenhaus theorem, $\bar G_{K'_1}$ splits as $A_p \times \SL_2(\F_3)$, yielding a $C_p$-quotient of $\bar G_{K'_1}$ and contradicting $|(\bar G_{K'_1})^{\mathrm{ab}}| \mid 3$.
+
+Thus $|N'| = 1$ and $G' \cong \GL_2(\F_3) \times C_3$. Its derived series is $\GL_2(\F_3) \times C_3 \triangleright \SL_2(\F_3) \triangleright Q_8 \triangleright C_2 \triangleright 1$, of orders $144, 24, 8, 2, 1$.
+\end{proof}
+
+Theorem~\ref{thm:1147} follows from Proposition~\ref{prop:1147-max}, applied to $G' = \Gal(K'_{\mathrm{ur}}/K')$ with the class groups $\Cl(E') \cong C_3$, $\Cl(K'_1) \cong C_3$ and $\Cl(K'_2) \cong C_2 \times C_2$. The lower bound on the tower length is proved as in Corollary~\ref{cor:tower-length}, using only the unconditional field $E' H'$.
+
+\subsection{An explicit degree-\texorpdfstring{$16$}{16} polynomial for \texorpdfstring{$E'$}{E'}}
+
+As in Section~\ref{sec:poly}, the fixed field $E'_{16} := (E')^{S_3}$ of a subgroup $S_3 \le \GL_2(\F_3) \le T'_{96}$ that meets the centre trivially has degree $96/6 = 16$.
+
+\begin{proposition}\label{prop:poly1147}
+Let
+\begin{align*}
+P_{16}(x) &= x^{16} - x^{15} - 12x^{14} + 28x^{13} - 27x^{12} + 81x^{11} - 241x^{10} + 318x^9 \\
+&\quad - 79x^8 - 257x^7 + 289x^6 - 88x^5 - 46x^4 + 56x^3 - 28x^2 + 8x - 1.
+\end{align*}
+Then $P_{16}$ is irreducible over $\Q$, the field $E'_{16} = \Q[x]/(P_{16})$ has discriminant $31^6 \cdot 37^8$ and trivial class group (certified unconditionally), and $E'_{32} := E'_{16}(\sqrt{-31})$ has degree $32$ and discriminant $1147^{16}$. Consequently $E'_{32}/K'$ is everywhere unramified of degree $16$, and the normal closure of $E'_{16}$ over $\Q$ is $E'$.
+\end{proposition}
+
+\begin{proof}
+The irreducibility, the discriminants and the certified class number are computed in PARI/GP. The polynomial $P_{16}$ has all $16$ of its roots in $E'$, so $E'_{16} \subseteq E'$ and $\Gal(E'/E'_{16})$ has order $6$. Only the identity of $\Gal(E'/\Q)$ fixes all $16$ roots, so this subgroup contains no nontrivial normal subgroup and the normal closure of $E'_{16}$ is $E'$. Finally, $E'_{32}$ contains $\sqrt{-1147}$, so $K' \subseteq E'_{32}$ with $[E'_{32} : K'] = 16$, and $d_{E'_{32}} = |d_{K'}|^{16}$ shows that $E'_{32}/K'$ is unramified.
+\end{proof}
+
+As an independent consistency check, Table~\ref{tab:frob1147} records the Frobenius cycle types of $P_{16}(x) \bmod p$ across all $1{,}225$ primes $p \le 10{,}000$ not dividing $\mathrm{disc}(P_{16})$; all $8$ cycle types match the permutation action of $T'_{96}$ on the $16$ cosets of $S_3$.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Cycle type & Elements in $T'_{96}$ & Exact density & Count ($p \le 10{,}000$) & Observed \\
+\midrule
+$1^{16}$ & $1/96$ & $0.01042$ & $7$ & $0.00571$ \\
+$1^4, 2^6$ & $12/96$ & $0.12500$ & $154$ & $0.12571$ \\
+$2^8$ & $19/96$ & $0.19792$ & $247$ & $0.20163$ \\
+$1^4, 3^4$ & $8/96$ & $0.08333$ & $108$ & $0.08816$ \\
+$4^4$ & $8/96$ & $0.08333$ & $97$ & $0.07918$ \\
+$2^2, 6^2$ & $8/96$ & $0.08333$ & $100$ & $0.08163$ \\
+$8^2$ & $24/96$ & $0.25000$ & $305$ & $0.24898$ \\
+$4, 12$ & $16/96$ & $0.16667$ & $207$ & $0.16898$ \\
+\midrule
+Total & $96/96$ & $1.00000$ & $1{,}225$ & $1.00000$ \\
+\bottomrule
+\end{tabular}
+\caption{Frobenius cycle types of $P_{16}(x) \bmod p$ across all $1{,}225$ good primes $p \le 10{,}000$, compared with the permutation action of $T'_{96}$ on $T'_{96} / S_3$.}
+\label{tab:frob1147}
+\end{table}
+
+\section{A search over \texorpdfstring{$|d_K| \le 2000$}{|dK| <= 2000}}\label{sec:survey}
+
+Theorem~\ref{thm:criterion} is a cheap sufficient test for tower length at least~$4$. I apply it to every imaginary quadratic field with $|d_K| \le 2000$, $611$ fields in all, but only to extensions of the shape used for $-856$, $-996$ and $-1147$. Write $K_1^{(2)}$ for the $2$-Hilbert class field of $K$, the maximal unramified abelian extension of $K$ of $2$-power degree, and $h(\cdot)$ for class numbers. An extension of \emph{quartic type} is a field $F = M K_1^{(2)}$, where $M$ is the Galois closure of a quartic field $L$ with Galois group $S_4$, such that $F/K$ is unramified with $\Gal(F/K) \cong S_4 \times \Lambda$ and $F^{A_4 \times 1} = K_1^{(2)}$. The negative results below say that no extension of quartic type satisfies the hypotheses of Theorem~\ref{thm:criterion}; they say nothing about the tower itself.
+
+The argument has three steps. Lemma~\ref{lem:survey-k} shows that one may take $k = K_1^{(2)}$. A ramification count then leaves finitely many candidate quartic fields $L$ for each $K$. Each survivor is tested by class group computations (Proposition~\ref{prop:survey} and Table~\ref{tab:survey}).
+
+\begin{lemma}\label{lem:survey-k}
+Suppose Theorem~\ref{thm:criterion} applies to $K$ with fixed field $k$.
+\begin{enumerate}
+\item[\textup{(a)}] Then $h(K)$ is even, $K_1^{(2)} \subseteq k$, and $h(K_1^{(2)})$ is odd.
+\item[\textup{(b)}] The theorem also applies with $k$ replaced by $K_1^{(2)}$, using a quotient of $E$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The extension $k/K$ is unramified and abelian with group $C_2 \times \Lambda$, so $h(K)$ is even and $k \subseteq K_1$. If $K_1^{(2)} \not\subseteq k$, then $k K_1^{(2)}/k$ is a nontrivial unramified abelian $2$-extension, and $h(k)$ is even. Hence $K_1^{(2)} \subseteq k \subseteq K_1$, so $[k : K_1^{(2)}]$ divides the odd number $[K_1 : K_1^{(2)}]$. Extending ideal classes from $K_1^{(2)}$ to $k$ and then taking norms raises each class to the power $[k : K_1^{(2)}]$, so the $2$-part of $\Cl(K_1^{(2)})$ injects into $\Cl(k)$. Since $h(k)$ is odd, so is $h(K_1^{(2)})$.
+
+(b) Let $\Lambda_{\mathrm{odd}}$ be the odd part of $\Lambda$. Its preimage in $\Gamma$ is a central extension of $\Lambda_{\mathrm{odd}}$ by $Z$, hence $Z \times P$ with $P$ of odd order (Schur--Zassenhaus), and $P$ is characteristic in it, hence normal in $\Gamma$. The field $E^P$ is unramified over $K$, and $\Gal(E^P/K)$ has the normal subgroup $Z$ with quotient $S_4 \times \Lambda/\Lambda_{\mathrm{odd}}$. Its fixed field for the preimage of $A_4 \times 1$ is the maximal $2$-subextension of $k$, which is $K_1^{(2)}$ by~(a), and $h(K_1^{(2)})$ is odd by~(a).
+\end{proof}
+
+So the search fixes $k = K_1^{(2)}$ and looks for $F$ of quartic type. Let $\Q(\sqrt{D}) = M^{A_4}$ with $D$ a fundamental discriminant. Since $K_1^{(2)}/K$ is unramified, every inertia group of $K_1^{(2)}/\Q$ has order at most~$2$; since $F/K_1^{(2)}$ is unramified, the same holds for $F/\Q$ and hence for $M/\Q$. This makes the search finite:
+\begin{enumerate}
+\item every prime dividing $d_L$ divides $d_K$, so $D$ is a product of prime discriminants dividing $d_K$; and $D \ne d_K$, since otherwise $M \supseteq K$ and $\Gal(M K/K) \cong A_4$;
+\item inertia elements of order at most~$2$ map to elements of order at most~$2$ in the $S_3$ quotient of $S_4$, which avoid its $C_3$, so the Galois closure of the cubic resolvent of $L$ is an unramified cyclic cubic extension of $\Q(\sqrt{D})$, and $3 \mid h(D)$;
+\item $d_L = D m^2$ with $v_p(d_L) \le 2$ for odd $p$ and $v_2(d_L) \le 6$: an inertia group of order~$2$ acts on the four roots with orbits of sizes $(2,1,1)$ or $(2,2)$, and each orbit of size~$2$ contributes~$1$ to $v_p(d_L)$ for odd $p$ and at most~$3$ for $p = 2$.
+\end{enumerate}
+The remaining tests are explicit.
+\begin{enumerate}
+\item[(i)] \emph{Enumeration.} For each admissible $D$ and each of the finitely many values of $d_L$, the command \texttt{nflist} of PARI/GP lists every quartic $S_4$-field of discriminant $d_L$.
+\item[(ii)] \emph{Ramification.} For $p \mid d_L$ let $p^\ast$ be the prime discriminant dividing $d_K$ at~$p$. The inertia group of $K_1^{(2)}$ at $p$ maps isomorphically onto that of $\Q(\sqrt{p^\ast})$, so $F/K$ is unramified at $p$ exactly when $L(\sqrt{p^\ast})/\Q(\sqrt{p^\ast})$ is unramified above $p$. This is an exact discriminant computation in degree~$8$.
+\item[(iii)] \emph{Shape of $\Gal(F/K)$.} Let $\chi_D : \Gal(K_1^{(2)}/K) \to \Gal(K(\sqrt{D})/K) \cong C_2$ be restriction, viewed as a character of the $2$-part of $\Cl(K)$. Then $\Gal(F/K)$ is the fibre product of $S_4$ and $\Gal(K_1^{(2)}/K)$ over $C_2$, via the sign and $\chi_D$. It is isomorphic to $S_4 \times \ker \chi_D$ when $\chi_D(a) = -1$ for some class $a$ of order~$2$, since then $\Gal(K_1^{(2)}/K) = \langle a \rangle \times \ker \chi_D$. This holds automatically when the $2$-part of $\Cl(K)$ is elementary abelian.
+\item[(iv)] \emph{The extension $E$.} An $E$ as in Theorem~\ref{thm:criterion} corresponds to a nonzero quadratic character of $\Cl(F)$ fixed by $\Gal(F/K)$. When $\Cl(F)$ has $2$-rank~$1$ there is exactly one, and $E$ is the unique unramified quadratic extension of~$F$.
+\end{enumerate}
+
+\begin{proposition}\label{prop:survey}
+Among the $611$ imaginary quadratic fields with $|d_K| \le 2000$:
+\begin{enumerate}
+\item For the ten discriminants $-856$, $-996$, $-1147$, $-1311$, $-1364$, $-1403$, $-1415$, $-1419$, $-1643$, $-1668$, Theorem~\ref{thm:criterion} applies to an extension of quartic type, with the data of Table~\ref{tab:survey}, all certified without GRH. Their Hilbert class field towers have length at least~$4$, unconditionally.
+\item For $d_K = -1219$, Theorem~\ref{thm:criterion} applies to an extension of quartic type under GRH.
+\item For $d_K \in \{-1023, -1416, -1748, -1771, -1876\}$ there is an extension $F$ of quartic type and $h(K_1^{(2)})$ is odd, but I have not decided whether a suitable $E$ exists.
+\item Under GRH, for the other $595$ fields no extension of quartic type satisfies the hypotheses of Theorem~\ref{thm:criterion}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For the fields in~(1), the single admissible quartic field passes test~(ii), so $F/K$ is unramified. \texttt{bnfcertify} certifies $\Cl(K)$, whose $2$-part is elementary abelian, so test~(iii) holds, and it certifies $\Cl(K_1^{(2)})$, which has odd order. \texttt{abelianbnfcertify} certifies $\Cl(F)$, which has $2$-rank~$1$ in every case. For $d_K = -1219$ the group $\Cl(F) \cong C_{12} \times C_2 \times C_2$ has $2$-rank~$3$. Computing the action of $\Gal(F/\Q)$ on $\Cl(F)/\Cl(F)^2$ with \texttt{bnfinit}, which assumes GRH, gives a one-dimensional space of invariant quadratic characters. For the fields in~(3), deciding the existence of $E$ needs that Galois action on the class group of a field of degree $96$ to $384$, beyond the computations reported here. A cheaper sufficient test, which looks for a suitable quadratic extension already over the subfield $M K$ of degree~$48$ and then lifts it to~$F$, finds none for these five fields, so it decides nothing. The $595$ fields in~(4) split as follows: $157$ have odd class number (by genus theory, these are the fields with $d_K = -4$, $-8$ or $-p$ for a prime $p \equiv 3 \pmod 4$), $346$ have no admissible quartic field, $4$ have admissible quartic fields only with $\Gal(F/K) \not\cong S_4 \times \Lambda$, $83$ have $h(K_1^{(2)})$ even, and $5$ have $h(F)$ odd. Only the last two counts use GRH, through \texttt{bnfinit} and \texttt{abelianbnfinit}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}rrrrlrrr@{}}
+\toprule
+$d_K$ & $\Cl(K)$ & $D$ & $d_L$ & quartic $L$ & $[F : \Q]$ & $\Cl(K_1^{(2)})$ & $\Cl(F)$ \\
+\midrule
+$-856$ & $[6]$ & $-107$ & $-6848$ & $x^4 - 6x^2 - 16x + 1$ & $48$ & $[3, 3]$ & $[6]$ \\
+$-996$ & $[6, 2]$ & $-83$ & $-1328$ & $x^4 + 4x^2 - 8x - 4$ & $96$ & $[3, 3]$ & $[6]$ \\
+$-1147$ & $[6]$ & $-31$ & $-42439$ & $x^4 - 2x^2 - 296x + 889$ & $48$ & $[3, 3]$ & $[6]$ \\
+$-1311$ & $[14, 2]$ & $-23$ & $-8303$ & $x^4 + 14x^2 - 152x + 201$ & $96$ & $[21]$ & $[14]$ \\
+$-1364$ & $[14, 2]$ & $-31$ & $-3751$ & $x^4 - 26x^2 - 88x - 95$ & $96$ & $[21]$ & $[14]$ \\
+$-1403$ & $[14]$ & $-23$ & $-85583$ & $x^4 + 10x^2 - 488x + 269$ & $48$ & $[21]$ & $[14]$ \\
+$-1415$ & $[34]$ & $-283$ & $-283$ & $x^4 - 8x - 16$ & $48$ & $[51]$ & $[34]$ \\
+$-1419$ & $[6, 2]$ & $473$ & $4257$ & $x^4 + 14x^2 - 24x + 25$ & $96$ & $[3, 3]$ & $[6]$ \\
+$-1643$ & $[10]$ & $-31$ & $-87079$ & $x^4 - 42x^2 - 424x - 831$ & $48$ & $[15]$ & $[10]$ \\
+$-1668$ & $[6, 2]$ & $-139$ & $-20016$ & $x^4 - 4x^2 - 24x - 20$ & $96$ & $[3, 3]$ & $[6]$ \\
+\midrule
+$-1219$ & $[6]$ & $-23$ & $-64607$ & $x^4 - 74x^2 - 424x - 751$ & $48$ & $[3, 3]$ & $[12, 2, 2]$ \\
+\bottomrule
+\end{tabular}
+\caption{The fields with $|d_K| \le 2000$ to which Theorem~\ref{thm:criterion} applies through a quartic $S_4$-field $L$ over $\Q$ (Proposition~\ref{prop:survey}). In each case $L$ is the only admissible quartic field. Class groups are lists of cyclic invariants. The column $\Cl(K_1^{(2)})$, of odd order, is the class-number hypothesis of Theorem~\ref{thm:criterion}, and $\Cl(F)$ of $2$-rank~$1$ gives $E$ uniquely. When the $2$-part of $\Cl(K)$ is $C_2 \times C_2$, $\Lambda = C_2$ and $[F : \Q] = 96$; otherwise $\Lambda = 1$ and $[F : \Q] = 48$. Above the rule all data are certified; for $-1219$ the existence of $E$ assumes GRH. For $-856$ and $-996$, $L$ is isomorphic to the quartic fields of Remark~\ref{rem:856} and Section~\ref{sec:tower}.}
+\label{tab:survey}
+\end{table}
+
+For $|d_K| < 1000$ the search finds exactly $-856$ and $-996$. This is consistent with Yamamura's tables: the search finds both length-$4$ towers in his range and no field that the tables place at length at most~$3$. Beyond that range the table adds $-1147$, whose maximal unramified extension Section~\ref{sec:1147} determines under GRH, and seven further fields, $-1311$, $-1364$, $-1403$, $-1415$, $-1419$, $-1643$ and $-1668$, for which I prove only the lower bound; $-1219$ is a further case under GRH.
+
+\section{Open questions}\label{sec:open}
+
+I do not know how to remove GRH from Theorems~\ref{thm:main} and~\ref{thm:1147}. The unconditional Odlyzko bounds at root discriminants $\sqrt{996} \approx 31.56$ and $\sqrt{1147} \approx 33.87$ do not even show that $[\Kur : K]$ is finite. The three remaining blank entries in Yamamura's table below $1000$ ($d_K = -883, -907, -947$) are prime discriminants whose Hilbert class fields have class number~$1$. Any further unramified extension of them therefore has a perfect, hence nonsolvable, Galois group over $K_1$, and the method of this paper, which builds solvable layers, does not apply. A smaller gap: for $d_{K'} = -1147$ I have not certified $\Cl(E') \cong C_3$ without GRH. This does not affect Theorem~\ref{thm:1147}, which assumes GRH anyway. Two questions come from Section~\ref{sec:survey}. For the seven fields of Table~\ref{tab:survey} beyond $-1147$, is the tower length exactly~$4$, and what is $\Gal(\Kur/K)$ under GRH? And does the criterion apply to the five fields $-1023$, $-1416$, $-1748$, $-1771$ and $-1876$, where it needs the Galois action on the class group of a field of degree $96$ to~$384$?
+
+\appendix
+\section{Formalization in Lean 4 and reproducibility}\label{sec:lean}
+
+The group-theoretic deductions of Theorem~\ref{thm:criterion}, Propositions~\ref{prop:degree}, \ref{prop:group}, and~\ref{prop:1147-max}, Corollary~\ref{cor:tower-length}, and the concrete group models $T_J$, $T_{96}$, $T_{96} \times C_3$, and $\GL_2(\F_3) \times C_3$ are formalized in Lean~4.31.0 with Mathlib (in the directory \texttt{lean/} of the accompanying repository~\cite{Repo}). Running \texttt{./check.sh} inside \texttt{lean/} builds all modules and audits every declaration against the standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); the audit passes with $37$ declarations and zero \texttt{sorry}s. The module \texttt{YamamuraSupport} contains Theorem~\ref{thm:criterion} (\texttt{criterion\_derived\_length}) and the smaller group-theoretic steps used in Sections~\ref{sec:group}--\ref{sec:1147}: the arithmetic of the two degree caps; the fact that a group of derived length at most~$3$ has no quotient isomorphic to $T_{96} \times C_3$ or $\GL_2(\F_3) \times C_3$, which is the group theory behind the unconditional bound ``length at least~$4$''; the order $|S_3| = 6$, the inclusion $\langle c, s \rangle \le S_3$, and the fact that $S_3$ avoids $-I$ and contains no nontrivial normal subgroup of $T_J$ or of $T'_{96}$; $|T'_{96}| = 96$; and the isomorphism $g \mapsto (g, e(g), e(g))$ from $\GL_2(\F_3)$ onto $\{(g, e, e) : \det g = (-1)^e\}$.
+
+Three kinds of input are not formalized: the GRH discriminant bounds (GRH for Dedekind zeta functions is open), class field theory (Mathlib does not yet contain global class field theory), and the class group and Galois group computations for fields of degree up to~$96$ (there is no Lean framework for certifying them). Each enters the Lean theorems as an explicit hypothesis about the group $\Gal(\Kur/K)$: a bound on $|N|$, the orders of abelianizations of the subgroups that fix $F$, $K_1$, $K_2$ or $E'$, and the local inertia, Frobenius and complex conjugation elements. All PARI/GP checks except the \texttt{abelianbnf} runs are reproduced in under twenty seconds each by running \texttt{gp -q computations/yamamura\_996\_verify.gp} and \texttt{gp -q computations/yamamura\_1147\_verify.gp}. The \texttt{abelianbnf}~1.0~\cite{Page} runs are reproduced by \texttt{computations/yamamura\_996\_norm\_verify.gp} and \texttt{computations/yamamura\_1147\_norm\_verify.gp}. The identification of $\Gal(E'/\Q)$ and the Poitou bound are reproduced by \texttt{computations/yamamura\_1147\_galois\_verify.gp} (a few minutes) and \texttt{computations/yamamura\_1147\_poitou\_bound.gp} (under a second). The search of Section~\ref{sec:survey} is in \texttt{computations/criterion\_survey/}. The script \texttt{run\_survey.sh} runs \texttt{criterion\_survey.gp} over a range of discriminants and appends one line per field to \texttt{results.tsv}, skipping fields already recorded, so a run can be interrupted and resumed; each field has a five-minute limit. The completed fields took about thirty minutes in total. \texttt{run\_certify.sh} certifies the ten hits (a few minutes), \texttt{galois\_invariant\_check.gp} treats $-1219$, and \texttt{reduction\_check.gp} contains the degree-$48$ test used for the five open fields. Table~\ref{tab:lean} maps each result of the paper to its Lean declaration or external verification.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper result & Verification & Location / Declaration \\
+\midrule
+Lemma~\ref{lem:F-unram} ($F/K$, $L_0/K$ unramified) & Paper + exact PARI/GP & \texttt{yamamura\_996\_verify.gp} \\
+Equation~\eqref{eq:clgps} ($\Cl(K_1)\cong C_3$, $\Cl(F)\cong C_6$) & Certified \texttt{abelianbnf} & \texttt{yamamura\_996\_norm\_verify.gp} \\
+Theorem~\ref{thm:criterion} (criterion) & Lean~4 (audited) & \texttt{criterion\_derived\_length}, \\
+ & & \texttt{no\_surjection\_of\_criterion} \\
+Corollary~\ref{cor:criterion-996}, Section~\ref{sec:1147}: & Certified PARI/GP & \texttt{yamamura\_996\_verify.gp}, \\
+\quad $\Cl(K_{\mathrm{gen}}) \cong \Cl(K'_{\mathrm{gen}}) \cong C_3 \times C_3$ & & \texttt{yamamura\_1147\_verify.gp} \\
+Remark~\ref{rem:856} ($d_K = -856$) & Certified PARI/\texttt{abelianbnf} & \texttt{yamamura\_856\_criterion\_check.gp} \\
+Models $T_J$, $T_{96}$, $T_{96} \times C_3$ & Lean~4 (audited) & \texttt{card\_TargetJ}, \texttt{card\_TargetG96}, \\
+\quad and $T_{96} \cong T_{J,K}$ & & \texttt{card\_TargetG288}, \\
+ & & \texttt{targetG96EquivTargetJK} \\
+Proposition~\ref{prop:degree} ($|N|=2$, $|G|=288$) & Lean~4 (audited) & \texttt{yamamura996\_degree} \\
+Proposition~\ref{prop:group} ($J\cong T_J$, $J_K\cong T_{96}$) & Lean~4 (audited) & \texttt{yamamura996\_group} \\
+Theorem~\ref{thm:main} (combined group) & Lean~4 + GRH/CFT & \texttt{yamamura996\_galois\_group} \\
+Corollary~\ref{cor:tower-length} (derived length $4$) & Lean~4 (audited) & \texttt{derivedSeries\_card\_TargetG288}, \\
+ & & \texttt{yamamura996\_derived\_length\_four} \\
+\quad (unconditional length $\ge 4$) & Lean~4 (audited) & \texttt{no\_surjection\_TargetG288} \\
+GRH cap $|N| \le 8$ from $[\Kur : \Q] < 2400$ & Lean~4 (audited) & \texttt{cap996} \\
+Section~\ref{sec:poly}: $S_3 = \langle c, s\rangle$ is core-free & Lean~4 (audited) & \texttt{card\_s3GL}, \texttt{closure\_cs\_le\_s3GL}, \\
+\quad and avoids $z$ & & \texttt{negI\_not\_mem\_s3GL}, \\
+ & & \texttt{s3J\_coreFree} \\
+Proposition~\ref{prop:poly} (explicit $P_{32}$) & Exact PARI/GP & \texttt{yamamura\_996\_verify.gp} \\
+\midrule
+Section~\ref{sec:1147} class groups ($K', K'_1, K'_2, F'$) & Certified PARI/\texttt{abelianbnf} & \texttt{yamamura\_1147\_verify.gp}, \\
+\quad and GRH $\Cl(E') \cong C_3$ & \quad + GRH \texttt{abelianbnf} & \texttt{yamamura\_1147\_norm\_verify.gp} \\
+$\Gal(E'/\Q) \cong T'_{96}$, & Exact PARI/GP & \texttt{yamamura\_1147\_galois\_verify.gp} \\
+\quad $\Gal(E'/K') \cong \GL_2(\F_3)$ & & \\
+GRH cap $[K'_{\mathrm{ur}} : \Q] < 6336$ & Numerical integration & \texttt{yamamura\_1147\_poitou\_bound.gp} \\
+\quad hence $|N'| \le 21$ & Lean~4 (audited) & \texttt{cap1147} \\
+$\{(g,e,e) : \det g = (-1)^e\} \cong \GL_2(\F_3)$ & Lean~4 (audited) & \texttt{twistedEquivGL2}, \\
+\quad and $|T'_{96}| = 96$ & & \texttt{twEmb\_range}, \texttt{card\_diagJ} \\
+$S_3$ core-free in $T'_{96}$; length $\ge 4$ & Lean~4 (audited) & \texttt{s3J\_coreFree\_diagJ}, \\
+ & & \texttt{no\_surjection\_TargetG144} \\
+Proposition~\ref{prop:1147-max} ($|N'|=1$, length $4$) & Lean~4 (audited) & \texttt{card\_TargetG144}, \\
+\quad (in \texttt{Yamamura1147}) & & \texttt{derivedSeries\_card\_TargetG144}, \\
+ & & \texttt{yamamura1147\_maximality}, \\
+ & & \texttt{yamamura1147\_derived\_length\_four} \\
+Proposition~\ref{prop:poly1147} (explicit $P_{16}$) & Exact PARI/GP & \texttt{yamamura\_1147\_verify.gp} \\
+\midrule
+Lemma~\ref{lem:survey-k} and the search reductions & Paper & --- \\
+Proposition~\ref{prop:survey}(1) (ten fields) & Certified PARI/\texttt{abelianbnf} & \texttt{criterion\_survey/certify\_hits.gp} \\
+Proposition~\ref{prop:survey}(2) ($-1219$) & GRH PARI/GP & \texttt{criterion\_survey/} \\
+ & & \quad \texttt{galois\_invariant\_check.gp} \\
+Proposition~\ref{prop:survey}(3), (4) & GRH PARI/\texttt{abelianbnf} & \texttt{criterion\_survey/results.tsv}, \\
+ & & \quad \texttt{reduction\_check.gp} \\
+\bottomrule
+\end{tabular}
+\caption{Mapping between results in this paper, Lean~4 declarations (in namespaces \texttt{Yamamura996}, \texttt{Yamamura1147} and \texttt{YamamuraSupport}), and scripts in \texttt{computations/}.}
+\label{tab:lean}
+\end{table}
+
+\section*{Use of AI tools}
+
+I used GPT-6 (OpenAI) for literature search and early proof sketches; Gemini (Google DeepMind) for proofs, PARI/GP computations, Lean formalization and drafting; and Claude (Anthropic) for reviewing the proofs, PARI/GP computations and editing the text.
+
+\begin{thebibliography}{99}
+
+\bibitem{BFHP}
+J.-F. Biasse, C. Fieker, T. Hofmann, and A. Page,
+\emph{Norm relations and computational problems in number fields},
+J. Lond. Math. Soc. (2) \textbf{105} (2022), no.~4, 2373--2414,
+\url{https://doi.org/10.1112/jlms.12563}.
+
+\bibitem{KimThesis}
+K.-S. Kim,
+\emph{Construction of nonabelian \'{e}tale fundamental groups},
+Ph.D. dissertation, POSTECH, 2014,
+\url{https://postech.dcollection.net/srch/srchDetail/000001752937}.
+
+\bibitem{Kim2014}
+K.-S. Kim,
+\emph{A construction of nonabelian simple \'{e}tale fundamental groups},
+Ramanujan J. \textbf{35} (2014), no.~1, 111--120,
+\url{https://doi.org/10.1007/s11139-014-9570-y}.
+
+\bibitem{Kim2016}
+K.-S. Kim,
+\emph{A construction of nonabelian simple \'{e}tale fundamental groups~II},
+Ramanujan J. \textbf{39} (2016), no.~1, 49--59,
+\url{https://doi.org/10.1007/s11139-014-9650-z}.
+
+\bibitem{KimJNT}
+K.-S. Kim,
+\emph{Some examples of real quadratic fields with finite nonsolvable maximal unramified extensions},
+J. Number Theory \textbf{166} (2016), 235--249,
+\url{https://doi.org/10.1016/j.jnt.2016.01.031}.
+
+\bibitem{KimKonig}
+K.-S. Kim and J. K\"{o}nig,
+\emph{Some examples of quadratic fields with finite nonsolvable maximal unramified extensions II},
+Ramanujan J. \textbf{51} (2020), 205--228, \url{https://arxiv.org/abs/1709.08453}.
+
+\bibitem{Page}
+A. Page,
+\emph{\texttt{abelianbnf} 1.0}, software package for PARI/GP,
+\url{https://www.normalesup.org/~page/Recherche/Logiciels/logiciels-en.html}.
+
+\bibitem{PARI}
+The PARI Group,
+\emph{PARI/GP version 2.19.1}, Univ. Bordeaux,
+\url{https://pari.math.u-bordeaux.fr/}.
+
+\bibitem{Repo}
+K.~B. Denkta\c{s},
+\emph{length-four-towers}: paper source, Lean~4 formalization and PARI/GP scripts, version~1.0.0,
+\url{https://github.com/KoksalBerkay/length-four-towers},
+\url{https://doi.org/10.5281/zenodo.25014586}.
+
+\bibitem{Poitou1977}
+G. Poitou,
+\emph{Sur les petits discriminants},
+S\'{e}minaire Delange--Pisot--Poitou, 18e ann\'{e}e (1976/77), Th\'{e}orie des nombres, Fasc.~1, Exp.~no.~6, 18~pp.
+
+\bibitem{Wong}
+S. Wong,
+\emph{The maximal unramified extensions of certain complex abelian number fields},
+Publ. Math. Besan\c{c}on Alg\`{e}bre Th\'{e}or. Nr. (2015), 93--104,
+\url{https://doi.org/10.5802/pmb.14}.
+
+\bibitem{Yamamura1997}
+K. Yamamura,
+\emph{Maximal unramified extensions of imaginary quadratic number fields of small conductors},
+J. Th\'{e}or. Nombres Bordeaux \textbf{9} (1997), no.~2, 405--448,
+\url{https://doi.org/10.5802/jtnb.211}.
+
+\bibitem{Yamamura2001}
+K. Yamamura,
+\emph{Maximal unramified extensions of imaginary quadratic number fields of small conductors. II},
+J. Th\'{e}or. Nombres Bordeaux \textbf{13} (2001), no.~2, 633--649,
+\url{https://doi.org/10.5802/jtnb.341}.
+
+\end{thebibliography}
+
+\end{document}

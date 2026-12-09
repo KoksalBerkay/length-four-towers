@@ -1,0 +1,13 @@
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+paper/length-four-towers.pdf
+
+# Lean build files
+lean/.lake/
+
+# OS files
+.DS_Store

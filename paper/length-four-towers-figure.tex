@@ -1,0 +1,47 @@
+\begin{tikzpicture}[
+  field/.style={font=\small, inner sep=2.5pt},
+  gal/.style={font=\footnotesize, inner sep=1.5pt},
+  note/.style={font=\footnotesize, text=black!65, align=center},
+  every path/.style={thin}
+]
+  \node[font=\small\bfseries] at (-2.6, 6.75) {(a)};
+  \node[field] (Q)   at (0, 0)     {$\Q$};
+  \node[field] (K)   at (0, 1.35)  {$K$};
+  \node[field] (K1)  at (-1.9, 2.95) {$K_1$};
+  \node[field] (F)   at (1.9, 2.95)  {$F$};
+  \node[field] (L0)  at (0, 4.55)  {$L_0 = F K_1$};
+  \node[field] (E)   at (3.8, 4.55)  {$E$};
+  \node[field] (Kur) at (1.9, 6.15)  {$E H = \Kur$};
+
+  \draw (Q)  -- node[gal, left]        {$C_2$} (K);
+  \draw (K)  -- node[gal, below left]  {$C_6 \times C_2$} (K1);
+  \draw (K)  -- node[gal, below right] {$S_4 \times C_2$} (F);
+  \draw (K1) -- node[gal, above left]  {$A_4$} (L0);
+  \draw (F)  -- node[gal, below left]  {$C_3$} (L0);
+  \draw (F)  -- node[gal, below right] {$C_2$} (E);
+  \draw (L0) -- node[gal, above left]  {$C_2$} (Kur);
+  \draw (E)  -- node[gal, above right] {$C_3$} (Kur);
+
+  \node[note, right=0.15cm of K]   {$\Cl(K) \cong C_6 \times C_2$};
+  \node[note, left=0.12cm of K1]   {$\Cl(K_1) \cong C_3$\\$[K_1 : \Q] = 24$};
+  \node[note, right=0.05cm of F, yshift=-0.5cm] {$\Cl(F) \cong C_6$\\$[F : \Q] = 96$};
+  \node[note, below=0.02cm of E, xshift=0.55cm] {$[E : \Q] = 192$};
+  \node[note, above=0.02cm of Kur] {under GRH; $[\Kur : \Q] = 576$};
+
+  \begin{scope}[xshift=8.4cm]
+    \node[font=\small\bfseries] at (-1.6, 6.75) {(b)};
+    \node[field] (Qb)  at (0, 0)     {$\Q$};
+    \node[field] (K16) at (0, 2.95)  {$K_{16}$};
+    \node[field] (E32) at (0, 4.55)  {$E_{32} = E^{S_3}$};
+    \node[field] (Fb)  at (2.6, 4.55) {$F$};
+    \node[field] (Eb)  at (2.6, 6.15) {$E$};
+
+    \draw (Qb)  -- node[gal, left]        {$16$} (K16);
+    \draw (K16) -- node[gal, left]        {$2$} (E32);
+    \draw (K16) -- node[gal, below right] {$6$} (Fb);
+    \draw (E32) -- node[gal, above left]  {$6$} (Eb);
+    \draw (Fb)  -- node[gal, right]       {$C_2$} (Eb);
+
+    \node[note, right=0.12cm of K16] {$\Cl(K_{16}) = 1$};
+  \end{scope}
+\end{tikzpicture}

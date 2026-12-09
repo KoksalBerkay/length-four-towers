@@ -1,0 +1,111 @@
+# Class field towers of length four
+
+**Class field towers of length four and the maximal unramified extensions of ℚ(√−249) and ℚ(√−1147)**
+Köksal Berkay Denktaş · [ORCID 0009-0008-9261-1007](https://orcid.org/0009-0008-9261-1007)
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25014586.svg)](https://doi.org/10.5281/zenodo.25014586)
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+
+[Paper (PDF)](<paper/K.B. Denktas - Class field towers of length four and the maximal unramified extensions of Q(sqrt(-249)) and Q(sqrt(-1147)).pdf>) · [LaTeX source](paper/length-four-towers.tex) · [Lean 4 formalization](lean/) · [PARI/GP scripts](computations/)
+
+---
+
+This repository contains a paper on Hilbert class field towers of imaginary quadratic fields, together with the Lean 4 formalization of its group theory and the PARI/GP scripts behind every computation in it.
+
+## Main results
+
+| Field | Result | Hypothesis |
+|---|---|---|
+| K = ℚ(√−249), d<sub>K</sub> = −996 | [K<sub>ur</sub> : ℚ] = 576 and Gal(K<sub>ur</sub>/K) ≅ T<sub>96</sub> × C<sub>3</sub>; the tower has length exactly 4 | GRH |
+| ℚ(√−249) | An explicit unramified extension EH/K with that group, a degree-32 defining polynomial, and tower length at least 4 | none |
+| K′ = ℚ(√−1147) | Gal(K′<sub>ur</sub>/K′) ≅ GL<sub>2</sub>(𝔽<sub>3</sub>) × C<sub>3</sub>; the tower has length exactly 4 | GRH |
+| ℚ(√−1147) | An explicit degree-16 polynomial and tower length at least 4 | none |
+| Any number field K | A criterion for tower length at least 4 from one unramified S<sub>4</sub>-type extension and the parity of one class number (Theorem 4) | none |
+| All 611 imaginary quadratic fields with \|d<sub>K</sub>\| ≤ 2000 | The criterion proves tower length at least 4 for −856, −996, −1147, −1311, −1364, −1403, −1415, −1419, −1643, −1668 | none |
+
+The discriminant −996 was the only composite entry left open in Yamamura's tables of imaginary quadratic fields with |d<sub>K</sub>| < 1000. GRH here means the Generalized Riemann Hypothesis for Dedekind zeta functions; for the two main theorems it is used only for two discriminant bounds and one class group.
+
+## Repository layout
+
+```
+paper/
+  K.B. Denktas - Class field towers ... .pdf   compiled paper
+  length-four-towers.tex                       LaTeX source
+  length-four-towers-figure.tex                TikZ figure
+lean/                                          Lean 4 formalization (37 audited declarations)
+  YamamuraSupport.lean                         criterion (Theorem 4) and supporting group theory
+  Yamamura996*.lean                            the d = -996 group models, degree and identification
+  Yamamura1147.lean                            the d = -1147 maximality argument
+  AxiomAudit.lean, check.sh                    build and axiom audit
+computations/                                  PARI/GP verification scripts
+  yamamura_996_*.gp, yamamura_1147_*.gp        the two main fields
+  yamamura_856_criterion_check.gp              the criterion for d = -856
+  criterion_survey/                            the search over |d_K| <= 2000 (Section 8), with results
+```
+
+Appendix A of the paper maps every result to its Lean declaration or script.
+
+## Reproducing the results
+
+### Lean
+
+Requires [elan](https://github.com/leanprover/elan). The toolchain (Lean 4.31.0) and the Mathlib revision are pinned in `lean/lean-toolchain` and `lean/lakefile.toml`.
+
+```sh
+cd lean
+lake exe cache get     # download prebuilt Mathlib
+./check.sh             # build, then audit every declaration in AxiomAudit.lean
+```
+
+The audit ends with `AXIOM AUDIT OK (37 declarations; only propext, Classical.choice, Quot.sound)`. No declaration uses `sorry`.
+
+### PARI/GP
+
+Requires [PARI/GP](https://pari.math.u-bordeaux.fr/) 2.19.1. The fast checks run directly:
+
+```sh
+gp -q computations/yamamura_996_verify.gp        # under a second
+gp -q computations/yamamura_1147_verify.gp       # about 15 seconds
+gp -q computations/yamamura_1147_poitou_bound.gp # the GRH degree cap for -1147
+gp -q computations/yamamura_1147_galois_verify.gp  # a few minutes
+```
+
+The unconditional certificates for the larger class groups use Aurel Page's [`abelianbnf`](https://www.normalesup.org/~page/Recherche/Logiciels/logiciels-en.html) 1.0. These scripts read `abelianbnf.gp`, so run them from the extracted `abelianbnf` directory:
+
+```sh
+cd /path/to/abelianbnf
+gp -q -s 64000000 -D parisizemax=8000000000 /path/to/repo/computations/yamamura_996_norm_verify.gp   # about a minute
+gp -q -s 64000000 -D parisizemax=8000000000 /path/to/repo/computations/yamamura_1147_norm_verify.gp  # about two minutes
+gp -q -s 64000000 -D parisizemax=8000000000 /path/to/repo/computations/yamamura_856_criterion_check.gp
+```
+
+### The search over |d<sub>K</sub>| ≤ 2000
+
+```sh
+export ABELIANBNF=/path/to/abelianbnf
+computations/criterion_survey/run_survey.sh 3 2000    # resumable; one line per field in results.tsv
+computations/criterion_survey/run_certify.sh          # certifies the ten hits, about six minutes
+```
+
+`run_survey.sh` skips fields already in `results.tsv`, so an interrupted run resumes where it stopped. The repository already contains the full `results.tsv` and `certified.tsv`; see `computations/criterion_survey/README.md`.
+
+## Citation
+
+```bibtex
+@misc{Denktas2026LengthFour,
+  author = {Denkta{\c{s}}, K{\"o}ksal Berkay},
+  title  = {Class field towers of length four and the maximal unramified extensions of {$\mathbb{Q}(\sqrt{-249})$} and {$\mathbb{Q}(\sqrt{-1147})$}},
+  year   = {2026},
+  version = {1.0.0},
+  doi    = {10.5281/zenodo.25014586},
+  url    = {https://github.com/KoksalBerkay/length-four-towers}
+}
+```
+
+## Use of AI tools
+
+AI tools were used in this work; the final section of the paper states how.
+
+## License
+
+Everything in this repository (the paper, the Lean formalization, the scripts and the data) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see [LICENSE](LICENSE). You may reuse and adapt it, provided you give appropriate credit by citing the paper as above.
