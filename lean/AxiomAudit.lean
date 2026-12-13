@@ -1,6 +1,7 @@
 import Yamamura996
 import Yamamura1147
 import YamamuraSupport
+import Yamamura1311
 
 #print axioms Yamamura996.card_SL2F3
 #print axioms Yamamura996.card_GL2F3
@@ -39,3 +40,16 @@ import YamamuraSupport
 #print axioms YamamuraSupport.V4_prod_le_derivedSeries_two
 #print axioms YamamuraSupport.criterion_derived_length
 #print axioms YamamuraSupport.no_surjection_of_criterion
+#print axioms Yamamura1311.card_TargetG672
+#print axioms Yamamura1311.derivedSeries_card_TargetG672
+#print axioms Yamamura1311.yamamura1311_maximality
+#print axioms Yamamura1311.yamamura1311_derived_length_four
+#print axioms Yamamura1311.maximality_of_T96_C7
+#print axioms Yamamura1311.ab_nontrivial_of_card_le_29
+#print axioms Yamamura1311.reduce_to_abelian_pgroup
+#print axioms Yamamura1311.transfer_central_eq_one
+#print axioms Yamamura1311.card_eq_prime_of_ab_dvd_prime
+#print axioms Yamamura1311.derivedSeriesTwoTargetG96EquivGlQ8
+#print axioms Yamamura1311.cap1311
+#print axioms Yamamura1311.cap1364
+#print axioms Yamamura1311.no_surjection_TargetG672

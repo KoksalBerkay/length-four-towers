@@ -1,5 +1,5 @@
 name = "LengthFourTowers"
-defaultTargets = ["Yamamura996Target", "Yamamura996Degree", "Yamamura996Group", "Yamamura996", "Yamamura1147", "YamamuraSupport"]
+defaultTargets = ["Yamamura996Target", "Yamamura996Degree", "Yamamura996Group", "Yamamura996", "Yamamura1147", "YamamuraSupport", "Yamamura1311"]
 
 [leanOptions]
 warningAsError = true
@@ -26,3 +26,6 @@ name = "Yamamura1147"
 
 [[lean_lib]]
 name = "YamamuraSupport"
+
+[[lean_lib]]
+name = "Yamamura1311"

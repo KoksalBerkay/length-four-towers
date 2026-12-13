@@ -1570,7 +1570,7 @@ theorem yamamura996_galois_group
 
 section DerivedSeries
 
-private lemma derivedSeries_map_equiv {G₁ G₂ : Type*} [Group G₁] [Group G₂]
+lemma derivedSeries_map_equiv {G₁ G₂ : Type*} [Group G₁] [Group G₂]
     (e : G₁ ≃* G₂) (n : ℕ) :
     (derivedSeries G₁ n).map e.toMonoidHom = derivedSeries G₂ n := by
   induction n with
@@ -1582,13 +1582,13 @@ private lemma derivedSeries_map_equiv {G₁ G₂ : Type*} [Group G₁] [Group G�
     rw [derivedSeries_succ, derivedSeries_succ, ← ih]
     exact Subgroup.map_commutator (derivedSeries G₁ n) (derivedSeries G₁ n) e.toMonoidHom
 
-private lemma card_derivedSeries_of_mulEquiv {G₁ G₂ : Type*} [Group G₁] [Group G₂]
+lemma card_derivedSeries_of_mulEquiv {G₁ G₂ : Type*} [Group G₁] [Group G₂]
     (e : G₁ ≃* G₂) (n : ℕ) :
     Nat.card (derivedSeries G₁ n) = Nat.card (derivedSeries G₂ n) := by
   rw [← derivedSeries_map_equiv e n]
   exact Nat.card_congr ((derivedSeries G₁ n).equivMapOfInjective e.toMonoidHom e.injective).toEquiv
 
-private lemma commutator_prod_bot {G₁ G₂ : Type*} [Group G₁] [CommGroup G₂]
+lemma commutator_prod_bot {G₁ G₂ : Type*} [Group G₁] [CommGroup G₂]
     (H : Subgroup G₁) :
     ⁅H.prod (⊥ : Subgroup G₂), H.prod (⊥ : Subgroup G₂)⁆ = ⁅H, H⁆.prod (⊥ : Subgroup G₂) := by
   apply le_antisymm
@@ -1611,7 +1611,7 @@ private lemma commutator_prod_bot {G₁ G₂ : Type*} [Group G₁] [CommGroup G�
       · rintro _ ⟨a, ha, rfl⟩; exact ⟨ha, rfl⟩
     exact hle hmem
 
-private lemma derivedSeries_prod_comm {G₁ G₂ : Type*} [Group G₁] [CommGroup G₂] (n : ℕ) :
+lemma derivedSeries_prod_comm {G₁ G₂ : Type*} [Group G₁] [CommGroup G₂] (n : ℕ) :
     derivedSeries (G₁ × G₂) (n + 1) = (derivedSeries G₁ (n + 1)).prod (⊥ : Subgroup G₂) := by
   induction n with
   | zero =>
@@ -1634,12 +1634,12 @@ private lemma derivedSeries_prod_comm {G₁ G₂ : Type*} [Group G₁] [CommGrou
   | succ n ih =>
     rw [derivedSeries_succ, ih, commutator_prod_bot, ← derivedSeries_succ]
 
-private lemma card_derivedSeries_prod_comm {G₁ G₂ : Type*} [Group G₁] [CommGroup G₂] (n : ℕ) :
+lemma card_derivedSeries_prod_comm {G₁ G₂ : Type*} [Group G₁] [CommGroup G₂] (n : ℕ) :
     Nat.card (derivedSeries (G₁ × G₂) (n + 1)) = Nat.card (derivedSeries G₁ (n + 1)) := by
   rw [derivedSeries_prod_comm, card_subgroup_prod, Subgroup.card_bot, mul_one]
 
 /-- The subgroup `D1 ≅ SL₂(𝔽₃)` of `TargetJ_K` (order 24). -/
-private def jkD1 : Subgroup TargetJ_K where
+def jkD1 : Subgroup TargetJ_K where
   carrier := { x | x.1.u = false ∧ x.1.v = false }
   one_mem' := ⟨rfl, rfl⟩
   mul_mem' := by
@@ -1649,7 +1649,7 @@ private def jkD1 : Subgroup TargetJ_K where
     rintro ⟨⟨g, u, v⟩, h⟩ ⟨hu, hv⟩
     subst hu; subst hv; exact ⟨rfl, rfl⟩
 
-private lemma jkD1_det {x : TargetJ_K} (hx : x ∈ jkD1) : x.1.g.det = 1 := by
+lemma jkD1_det {x : TargetJ_K} (hx : x ∈ jkD1) : x.1.g.det = 1 := by
   have hp : targetJParity x.1 = 1 := x.2
   have hu : x.1.u = false := hx.1
   have hv : x.1.v = false := hx.2
@@ -1688,7 +1688,7 @@ private lemma sl2_pow4_mul (A B : SL2F3) (hA : A ^ 4 = 1) (hB : B ^ 4 = 1) : (A 
     exact this _ _ _ _ _ _ _ _ hdA hdB hA' hB'
   exact Subtype.ext (by simpa using hAB)
 
-private def jkD2 : Subgroup TargetJ_K where
+def jkD2 : Subgroup TargetJ_K where
   carrier := { x | x.1.u = false ∧ x.1.v = false ∧ x.1.g ^ 4 = 1 }
   one_mem' := ⟨rfl, rfl, one_pow 4⟩
   mul_mem' := by
@@ -1713,7 +1713,7 @@ private def jkD2 : Subgroup TargetJ_K where
     rw [mul_one, inv_pow, hg, inv_one]
 
 /-- The central subgroup `D3 ≅ C₂` of `TargetJ_K` (order 2). -/
-private def jkD3 : Subgroup TargetJ_K where
+def jkD3 : Subgroup TargetJ_K where
   carrier := { x | x.1.u = false ∧ x.1.v = false ∧ (x.1.g = 1 ∨ x.1.g = negI_GL2) }
   one_mem' := ⟨rfl, rfl, Or.inl rfl⟩
   mul_mem' := by
@@ -1737,7 +1737,7 @@ private def jkD3 : Subgroup TargetJ_K where
     · left; exact inv_one
     · right; exact inv_eq_of_mul_eq_one_right negI_GL2_sq
 
-private lemma card_jkD1 : Nat.card jkD1 = 24 := by
+lemma card_jkD1 : Nat.card jkD1 = 24 := by
   let e : jkD1 ≃ SL2F3 :=
     { toFun := fun x => ⟨x.1.1.g.1, by
         have hd := jkD1_det x.2; simpa using congrArg Units.val hd⟩
@@ -1754,7 +1754,7 @@ private lemma card_jkD1 : Nat.card jkD1 = 24 := by
       right_inv := fun A => by ext i j; rfl }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, card_SL2F3]
 
-private lemma card_jkD2 : Nat.card jkD2 = 8 := by
+lemma card_jkD2 : Nat.card jkD2 = 8 := by
   let e : jkD2 ≃ { p : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3 //
       p.1 * p.2.2.2 - p.2.1 * p.2.2.1 = 1 ∧
       (!![p.1, p.2.1; p.2.2.1, p.2.2.2] : Matrix (Fin 2) (Fin 2) (ZMod 3)) ^ 4 = 1 } :=
@@ -1783,7 +1783,7 @@ private lemma card_jkD2 : Nat.card jkD2 = 8 := by
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card]; decide
 
-private lemma card_jkD3 : Nat.card jkD3 = 2 := by
+lemma card_jkD3 : Nat.card jkD3 = 2 := by
   let zJK : TargetJ_K := ⟨⟨negI_GL2, false, false⟩, by
     change Multiplicative.ofAdd _ = Multiplicative.ofAdd (0 : ZMod 2); decide⟩
   let e : jkD3 ≃ Bool :=
@@ -1812,7 +1812,7 @@ private lemma card_jkD3 : Nat.card jkD3 = 2 := by
         · simp [zJK, negI_GL2_ne_one] }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card]; rfl
 
-private lemma derivedSeries_TargetJ_K :
+lemma derivedSeries_TargetJ_K :
     derivedSeries TargetJ_K 1 = jkD1 ∧
     derivedSeries TargetJ_K 2 = jkD2 ∧
     derivedSeries TargetJ_K 3 = jkD3 ∧

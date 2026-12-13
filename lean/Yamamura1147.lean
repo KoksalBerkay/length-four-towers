@@ -383,7 +383,7 @@ theorem derivedSeries_card_TargetG144 :
 /-! ### Part 2: Pure group-theoretic maximality for `d_K = -1147` -/
 
 /-- Every nontrivial finite group of order at most `22` has nontrivial abelianization. -/
-private lemma ab_nontrivial_of_card_le_22 {N : Type*} [Group N] [Finite N]
+lemma ab_nontrivial_of_card_le_22 {N : Type*} [Group N] [Finite N]
     (hgt : 1 < Nat.card N) (hle : Nat.card N ≤ 22) :
     1 < Nat.card (Abelianization N) := by
   -- Helper: if `N` has a proper normal subgroup `P` with `N ⧸ P` abelian, then `1 < |N^ab|`.
@@ -1061,7 +1061,7 @@ private lemma glQ8_le_of_normal_index_not_24_48 (K : Subgroup GL2F3) [K.Normal]
 
 /-- 4-line commutator proof of `H₂(Q₈, ℤ) = 0`: if `A ≤ Z(U)` and `U / A ≃* glQ8`,
 then `|commutator U| ≤ 2`. -/
-private lemma card_commutator_le_two_of_central_Q8 {U : Type*} [Group U] [Finite U]
+lemma card_commutator_le_two_of_central_Q8 {U : Type*} [Group U] [Finite U]
     (A : Subgroup U) [A.Normal] (hA_cent : ∀ a ∈ A, ∀ u : U, a * u = u * a)
     (eQ8 : (U ⧸ A) ≃* glQ8) :
     Nat.card (commutator U) ≤ 2 := by
