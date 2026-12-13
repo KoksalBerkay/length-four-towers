@@ -3,7 +3,7 @@
 **Class field towers of length four and the maximal unramified extensions of four imaginary quadratic fields**
 Köksal Berkay Denktaş · [ORCID 0009-0008-9261-1007](https://orcid.org/0009-0008-9261-1007)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25014586.svg)](https://doi.org/10.5281/zenodo.25014586)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25014585.svg)](https://doi.org/10.5281/zenodo.25014585)
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
 [Paper (PDF)](<paper/K.B. Denktas - Class field towers of length four and the maximal unramified extensions of four imaginary quadratic fields.pdf>) · [LaTeX source](paper/length-four-towers.tex) · [Lean 4 formalization](lean/) · [PARI/GP scripts](computations/)
@@ -112,7 +112,7 @@ computations/criterion_survey/run_certify.sh          # certifies the ten hits, 
   title  = {Class field towers of length four and the maximal unramified extensions of four imaginary quadratic fields},
   year   = {2026},
   version = {2.0.0},
-  doi    = {10.5281/zenodo.25014586},
+  doi    = {10.5281/zenodo.25014585},
   url    = {https://github.com/KoksalBerkay/length-four-towers}
 }
 ```
